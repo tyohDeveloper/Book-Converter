@@ -12,6 +12,7 @@
     "@tanstack/react-query": "5.109.0",
     "express": "5.3.0",
     "fflate": "0.8.4",
+    "patch-package": "8.0.1",
     "pdf-semantic-text": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -57,7 +58,8 @@
     "test": "vitest run --coverage",
     "test:browser": "playwright test",
     "test:books": "node tests/books/score-books.ts",
-    "verify": "npm run check:types && npm run check:lint && npm run check:format && npm run check:dead-code && npm run check:licenses && npm run check:exceptions && npm run check:secrets && npm test && npm run build && npm run check:size && npm run test:browser"
+    "verify": "npm run check:types && npm run check:lint && npm run check:format && npm run check:dead-code && npm run check:licenses && npm run check:exceptions && npm run check:secrets && npm test && npm run build && npm run check:size && npm run test:browser",
+    "postinstall": "patch-package --error-on-fail"
   },
   "size-limit": [
     {

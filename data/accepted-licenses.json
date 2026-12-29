@@ -4,6 +4,10 @@
     { "id": "MIT", "duties": "Keep the notice." },
     { "id": "ISC", "duties": "Keep the notice." },
     { "id": "0BSD", "duties": "None." },
+    {
+      "id": "Public Domain",
+      "duties": "None. jsonify, through patch-package."
+    },
     { "id": "BSD-2-Clause", "duties": "Keep the notice." },
     { "id": "BSD-3-Clause", "duties": "Keep the notice." },
     { "id": "BlueOak-1.0.0", "duties": "Keep the notice." },

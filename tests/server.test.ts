@@ -238,6 +238,31 @@ describe("jobs", () => {
     expect(html.match(/<p>/g)).toHaveLength(1);
     expect(html).toContain("and so it went on to the end.</p>");
   });
+  test("a running header that changes with the chapter is left out", async () => {
+    const line = "It was the best of times and the worst of times and so it";
+    const page = (header: string) => [
+      { text: header, x: 120, y: 480 },
+      ...Array.from({ length: 10 }, (_, row) => row).map((row) => ({
+        text: line,
+        x: 40,
+        y: 440 - row * 12,
+      })),
+    ];
+    const titles = ["ONE", "TWO", "THREE"];
+    const pages = titles.flatMap((title) => [
+      page("THE WHOLE BOOK"),
+      page(`CHAPTER ${title}`),
+    ]);
+    const { files } = await server.view(upload("Book.pdf", makeTextPdf(pages)));
+    const request = { operation: "pdf-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after } = await server.finishJob();
+    const output = after.find(({ origin }) => origin === "output");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    const html = await response.text();
+    expect(html).not.toMatch(/WHOLE BOOK|CHAPTER/);
+    expect(html.match(/<p>/g)).toHaveLength(1);
+  });
   test("a picture in a PDF is part of the HTML page", async () => {
     // One black pixel, stretched to 90 by 60 points.
     const drawing =

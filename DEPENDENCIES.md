@@ -8,6 +8,7 @@ Versions are in package-lock.json. Accepted licenses are in data/accepted-licens
 | react, react-dom      | Page                                                                                             |
 | @tanstack/react-query | Session reads and polling                                                                        |
 | zod                   | Checks data at every boundary                                                                    |
+| patch-package         | Applies our change to pdf-semantic-text; see PDF to HTML in docs/ARCHITECTURE.md                 |
 | pdf-semantic-text     | Reads PDFs for conversion to HTML; see E-3 in docs/EXCEPTIONS.md                                 |
 | @embedpdf/pdfium      | PDFium as WebAssembly; draws the pictures in a PDF. The PDF reader uses the same copy            |
 | qpdf (system)         | Combines and repacks PDFs; replaces pdf-lib, which has had no release since 2021                 |

@@ -83,9 +83,13 @@ through, because its index is at the end; both programs need the whole file.
 
 ## PDF to HTML
 
-1. The reader reports each page's blocks in reading order as JSON. It draws pictures
+1. `patches/` holds a change to the reader, applied by `npm install`: a line at the
+   height where the book's running header stands is a header too. Without it, headers
+   that change with the chapter stay in the text and split paragraphs. Remove it when
+   the reader does this itself.
+2. The reader reports each page's blocks in reading order as JSON. It draws pictures
    and diagrams from the page as PNG and puts them in the same file.
-2. `server/conversion/pdf-html` drops running headers and page numbers, joins the
+3. `server/conversion/pdf-html` drops running headers and page numbers, joins the
    parts of paragraphs, separates paragraphs the reader left together, and writes HTML.
 
 ## Word to HTML
