@@ -27,6 +27,7 @@ export function WorkspaceView({ session, show }: Props) {
   const books = selected.filter(({ kind }) =>
     /^(?:pdf|docx|x?html)$/.test(kind),
   );
+  const pictures = selected.filter(({ kind }) => /^(?:jpeg|png)$/.test(kind));
   const isBusy = changes.busy !== "" || job?.status === "running";
   return (
     <>
@@ -58,7 +59,12 @@ export function WorkspaceView({ session, show }: Props) {
           ))}
         </ul>
       </section>
-      <EpubTool selected={books} changes={changes} isBusy={isBusy} />
+      <EpubTool
+        selected={books}
+        pictures={pictures}
+        changes={changes}
+        isBusy={isBusy}
+      />
       <PdfTools selected={pdfs} changes={changes} isBusy={isBusy} />
       <ShrinkTool selected={pdfs} changes={changes} isBusy={isBusy} />
       <WordTools selected={wordFiles} changes={changes} isBusy={isBusy} />

@@ -418,7 +418,7 @@ describe("Word files", () => {
 describe("EPUBs", () => {
   const convert = async (name: string, page: string | Buffer, details = {}) => {
     const { files } = await server.view(upload(name, Buffer.from(page)));
-    const blank = { title: "", author: "", language: "" };
+    const blank = { title: "", author: "", language: "", coverId: null };
     const request = { operation: "make-epub", fileId: files[0]?.id };
     await server.call("POST", "job", { ...request, ...blank, ...details });
     const { files: after, job } = await server.finishJob();
@@ -466,10 +466,30 @@ describe("EPUBs", () => {
   });
   test("say why a PDF without text cannot be one", async () => {
     const { files } = await server.view(upload("scan.pdf", makePdf(1)));
-    const details = { title: "", author: "", language: "" };
+    const details = { title: "", author: "", language: "", coverId: null };
     const request = { operation: "make-epub", fileId: files[0]?.id };
     await server.call("POST", "job", { ...request, ...details });
     expect((await server.finishJob()).job?.message).toContain("scan");
+  });
+  test("show a cover, whatever the book was made from", async () => {
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    const { files } = await server.view(upload("Cover.png", png));
+    const coverId = files[0]?.id;
+    const { files: both } = await server.view(
+      upload("Word.docx", makeDocx("<w:p><w:r><w:t>Text</w:t></w:r></w:p>")),
+    );
+    const details = { title: "", author: "", language: "", coverId };
+    const request = { operation: "make-epub", fileId: both[1]?.id };
+    await server.call("POST", "job", { ...request, ...details });
+    const { files: after, job } = await server.finishJob();
+    expect(job?.message).toBe("Created Word.epub.");
+    const response = await server.call("GET", `files/${after[2]?.id ?? ""}`);
+    const parts = unzipSync(new Uint8Array(await response.arrayBuffer()));
+    const opf = strFromU8(parts["EPUB/content.opf"] ?? Buffer.of());
+    expect(opf).toMatch(/<item[^>]*properties="cover-image"[^>]*image\/png/);
   });
   test("never take in files from the server, and say what is missing", async () => {
     const secret = join(server.root, "secret.png");
@@ -484,7 +504,7 @@ describe("EPUBs", () => {
   test("need a book and a possible language", async () => {
     const { files } = await server.view(upload("a.css", Buffer.from("a")));
     const request = { operation: "make-epub", fileId: files[0]?.id };
-    const details = { title: "", author: "", language: "" };
+    const details = { title: "", author: "", language: "", coverId: null };
     const refused = await server.call("POST", "job", {
       ...request,
       ...details,

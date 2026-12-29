@@ -21,7 +21,7 @@ async function writeAndStore(
   const name = cleanFileName(upload.name);
   const kind = detectFileKind(name, draft.value.head);
   if (kind === null) {
-    const message = `${name} is not a supported PDF, DOCX, EPUB, HTML or CSS file.`;
+    const message = `${name} is not a supported PDF, DOCX, EPUB, HTML, CSS, JPEG or PNG file.`;
     return { ok: false, failure: { code: "unsupported-file", message } };
   }
   const description = { name, kind, origin: "upload" } as const;

@@ -2,7 +2,7 @@ import limits from "../../../data/limits.json" with { type: "json" };
 import type { Changes } from "../session/use-changes.ts";
 import { formatBytes } from "./format-bytes.ts";
 
-const accepted = ".pdf,.docx,.epub,.html,.htm,.xhtml,.css";
+const accepted = ".pdf,.docx,.epub,.html,.htm,.xhtml,.css,.jpg,.jpeg,.png";
 
 type Props = Readonly<{ changes: Changes; isBusy: boolean }>;
 
@@ -12,8 +12,8 @@ export function UploadPanel({ changes, isBusy }: Props) {
       <h2 id="upload-title">Add files</h2>
       <label>
         <span>
-          PDF, Word, EPUB, HTML or CSS, up to {formatBytes(limits.maxFileBytes)}{" "}
-          each
+          PDF, Word, EPUB, HTML, CSS, JPEG or PNG, up to{" "}
+          {formatBytes(limits.maxFileBytes)} each
         </span>
         <br />
         <input

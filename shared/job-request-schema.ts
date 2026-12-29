@@ -13,6 +13,7 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("make-epub"),
     fileId: z.uuid(),
+    coverId: z.uuid().nullable(),
     title: z.string().trim().max(500),
     author: z.string().trim().max(500),
     language: z
