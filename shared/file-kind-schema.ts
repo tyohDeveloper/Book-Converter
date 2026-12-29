@@ -7,6 +7,8 @@ export const fileKindSchema = z.enum([
   "html",
   "xhtml",
   "css",
+  "jpeg",
+  "png",
 ]);
 
 export type FileKind = z.infer<typeof fileKindSchema>;

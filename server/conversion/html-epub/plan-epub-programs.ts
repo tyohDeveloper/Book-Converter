@@ -16,25 +16,28 @@ const pandocArgs = [
   "--epub-title-page=false",
 ] as const;
 
-/** Plans the cleaning of a page and the writing of an EPUB from it. */
-export function planEpubPrograms(
-  { title, author, language }: Request,
-  fileName: string,
-  inputPaths: readonly string[],
-  outputPath: string,
-): readonly ProgramPlan[] {
-  const details = JSON.stringify({ title, author, language });
-  const files = [
+function listPandocArgs(outputPath: string, cover?: string): readonly string[] {
+  return [
+    ...pandocArgs,
+    ...(cover === undefined ? [] : [`--epub-cover-image=${cover}`]),
     `--defaults=${outputPath}.yaml`,
     `--output=${outputPath}`,
     `${outputPath}.html`,
   ];
+}
+
+/** Plans the cleaning of a page and the writing of an EPUB from it. */
+export function planEpubPrograms(
+  { title, author, language }: Request,
+  fileName: string,
+  [page = "", cover]: readonly string[],
+  outputPath: string,
+): readonly ProgramPlan[] {
+  const details = JSON.stringify({ title, author, language });
+  const args = [page, outputPath, fileName, details];
+  const pandoc = listPandocArgs(outputPath, cover);
   return [
-    {
-      program: "prepare-html",
-      args: [...inputPaths, outputPath, fileName, details],
-      successCodes: [0],
-    },
-    { program: "pandoc", args: [...pandocArgs, ...files], successCodes: [0] },
+    { program: "prepare-html", args, successCodes: [0] },
+    { program: "pandoc", args: pandoc, successCodes: [0] },
   ];
 }

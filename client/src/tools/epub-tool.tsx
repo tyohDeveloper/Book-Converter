@@ -4,6 +4,7 @@ import type { Changes } from "../session/use-changes.ts";
 
 type Props = Readonly<{
   selected: readonly FileView[];
+  pictures: readonly FileView[];
   changes: Changes;
   isBusy: boolean;
 }>;
@@ -15,17 +16,19 @@ const fields = [
 ] as const;
 const empty = { title: "", author: "", language: "" };
 
-export function EpubTool({ selected, changes, isBusy }: Props) {
+export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
   const [details, setDetails] = useState(empty);
   const only = selected.length === 1 ? selected[0] : undefined;
+  const [cover = null] = pictures;
+  const canMake = !isBusy && only !== undefined && pictures.length < 2;
   return (
     <section aria-labelledby="epub-title">
       <h2 id="epub-title">Make an EPUB</h2>
       <p className="muted" id="epub-hint" data-testid="text-epub-hint">
-        Select one Word, PDF or HTML file above. To check or correct the text
-        first, convert it to HTML and select that. A blank title or language
-        comes from the file. The language is en, for English, if the file does
-        not say.
+        Select one Word, PDF or HTML file above, and a JPEG or PNG picture too
+        if you want a cover. To check or correct the text first, convert it to
+        HTML and select that. A blank title or language comes from the file. The
+        language is en, for English, if the file does not say.
       </p>
       <div className="row">
         {fields.map(({ name, label, maxLength }) => (
@@ -48,13 +51,14 @@ export function EpubTool({ selected, changes, isBusy }: Props) {
         <button
           type="button"
           className="primary"
-          disabled={isBusy || !only}
+          disabled={!canMake}
           data-testid="button-epub-make"
           onClick={() => {
             if (only)
               void changes.startJob({
                 operation: "make-epub",
                 fileId: only.id,
+                coverId: cover?.id ?? null,
                 ...details,
               });
           }}

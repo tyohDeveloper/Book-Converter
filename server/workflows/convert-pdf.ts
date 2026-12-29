@@ -64,13 +64,12 @@ async function writePage(
   if (request.operation !== "make-epub" || !(kind === "pdf" || kind === "docx"))
     return { ok: true, value: step };
   const operation = `${kind}-to-html` as const;
-  const page = await runStep(
-    workspace,
-    { operation, fileId },
-    { ...step, outputPath: `${step.directory}/page.html` },
-  );
+  const [book = "", ...cover] = step.inputPaths;
+  const outputPath = `${step.directory}/page.html`;
+  const bookStep = { ...step, inputPaths: [book], outputPath };
+  const page = await runStep(workspace, { operation, fileId }, bookStep);
   return page.ok
-    ? { ok: true, value: { ...step, inputPaths: [page.value.path] } }
+    ? { ok: true, value: { ...step, inputPaths: [page.value.path, ...cover] } }
     : page;
 }
 
