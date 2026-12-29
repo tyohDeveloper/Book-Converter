@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { makeDocx } from "../make-docx.ts";
 import { makePdf } from "../make-pdf.ts";
 import { makeTextPdf } from "../make-text-pdf.ts";
 
@@ -79,6 +80,26 @@ test("converts one PDF to HTML", async ({ page }) => {
   await expect(page.getByTestId("button-tools-html")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short/ }).check();
   await page.getByTestId("button-tools-html").click();
+  await expect(page.getByTestId("display-job-status")).toHaveText(
+    "Created Short.html.",
+  );
+  await expectAccessible(page);
+  await cleanUp(page);
+});
+
+test("converts one Word file to HTML", async ({ page }) => {
+  await open(page);
+  const body = "<w:p><w:r><w:t>A short book.</w:t></w:r></w:p>";
+  const upload = page.getByTestId("input-files-upload");
+  await upload.setInputFiles({
+    name: "Short.docx",
+    mimeType: "application/octet-stream",
+    buffer: makeDocx(body),
+  });
+  await expect(page.getByTestId("button-word-html")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Short/ }).check();
+  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
+  await page.getByTestId("button-word-html").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
     "Created Short.html.",
   );

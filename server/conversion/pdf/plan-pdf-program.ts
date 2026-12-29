@@ -1,7 +1,7 @@
 import type { JobRequest } from "../../../shared/job-request-schema.ts";
 
 export type ProgramPlan = Readonly<{
-  program: "qpdf" | "gs" | "read-pdf";
+  program: "qpdf" | "gs" | "read-pdf" | "pandoc";
   args: readonly string[];
   /** Exit codes that still mean a usable output file. */
   successCodes: readonly number[];
@@ -22,9 +22,9 @@ const compressionArgs = [
 // With an explicit range, qpdf says why it cannot open a file.
 const toRange = (path: string) => [`--file=${path}`, "--range=1-z"];
 
-/** Chooses the program and arguments for a job. */
+/** Chooses the program and arguments for a job that reads PDFs. */
 export function planPdfProgram(
-  operation: JobRequest["operation"],
+  operation: Exclude<JobRequest["operation"], "docx-to-html">,
   inputPaths: readonly string[],
   outputPath: string,
 ): ProgramPlan {

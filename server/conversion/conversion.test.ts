@@ -3,6 +3,7 @@ import { cleanFileName } from "./file-name/clean-file-name.ts";
 import { detectFileKind } from "./file-name/detect-file-kind.ts";
 import { nameOutput } from "./file-name/name-output.ts";
 import { planPdfProgram } from "./pdf/plan-pdf-program.ts";
+import { planProgram } from "./plan-program.ts";
 
 describe("file names", () => {
   test.each([
@@ -54,4 +55,11 @@ test("plans keep the input order and write only the output path", () => {
   const compress = planPdfProgram("compress", ["/a"], "/out");
   expect(compress.args).toContain("-dSAFER");
   expect(compress.args.slice(-2)).toEqual(["-sOutputFile=/out", "/a"]);
+});
+
+test("pandoc runs in its sandbox, with a memory limit", () => {
+  const { program, args } = planProgram("docx-to-html", ["/a.docx"], "/o.html");
+  expect(program).toBe("pandoc");
+  expect(args.slice(0, 4)).toEqual(["+RTS", "-M2G", "-RTS", "--sandbox"]);
+  expect(args.slice(-2)).toEqual(["--output=/o.html", "/a.docx"]);
 });

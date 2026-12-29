@@ -18,7 +18,7 @@ export function FileRow(props: Props) {
         <input
           type="checkbox"
           checked={isSelected}
-          disabled={file.kind !== "pdf"}
+          disabled={file.kind !== "pdf" && file.kind !== "docx"}
           data-testid={`checkbox-files-select-${file.id}`}
           onChange={(event) => {
             onSelect(event.target.checked);
