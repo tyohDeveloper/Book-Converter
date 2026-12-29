@@ -366,6 +366,15 @@ describe("Word files", () => {
       /<p>Figure 7<\/p>\s*<p>In a box\.<\/p>\s*<p>Tagged\.<\/p>/,
     );
   });
+  test("keep every table cell when the first row is short", async () => {
+    const cell = (text: string) => `<w:tc>${paragraph(text)}</w:tc>`;
+    const { html } = await convert(
+      makeDocx(
+        `<w:tbl><w:tblPr/><w:tr>${cell("Wide")}</w:tr><w:tr>${cell("1")}${cell("2")}${cell("3")}</w:tr></w:tbl><w:p/>`,
+      ),
+    );
+    expect(html).toMatch(/<td>1<\/td>\s*<td>2<\/td>\s*<td>3<\/td>/);
+  });
   test("say why when they are empty, damaged or not Word files", async () => {
     const empty = await convert(makeDocx("<w:p/>"));
     expect(empty.job?.message).toContain("nothing that can be converted");
