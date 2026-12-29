@@ -1,8 +1,8 @@
 # Book Converter
 
-Combines and compresses PDFs and converts them to HTML, in a web page backed by a
-small server. More
-conversions are being moved from the previous version; see docs/PORTING.md.
+Combines and compresses PDFs, and converts PDF and Word files to HTML, in a web page
+backed by a small server. More conversions are being moved from the previous version;
+see docs/PORTING.md.
 
 One person uses it at a time. A second window is told it is in use and can take
 over.
@@ -12,8 +12,8 @@ everything, and so does restarting the server. Nothing else deletes files.
 
 ## Run
 
-Needs Node 26.15 or later, qpdf and Ghostscript (`apt install qpdf ghostscript`
-or `brew install qpdf ghostscript`).
+Needs Node 26.15 or later, qpdf, Ghostscript and pandoc
+(`apt install qpdf ghostscript pandoc` or `brew install qpdf ghostscript pandoc`).
 
 ```sh
 npm ci

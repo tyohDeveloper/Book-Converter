@@ -57,15 +57,17 @@ and empties it. `data/limits.json` holds the size and time limits.
 
 ## Outside programs
 
-qpdf combines and Ghostscript compresses. `server/read-pdf.ts` reads a PDF for
-conversion to HTML; it is started as a program too, so a PDF that hangs or crashes
-it cannot stop the server.
+qpdf combines, Ghostscript compresses and pandoc reads Word files.
+`server/read-pdf.ts` reads a PDF for conversion to HTML; it is started as a program
+too, so a PDF that hangs or crashes it cannot stop the server.
 
 Each runs as a separate process with a fixed argument list, no shell, a minimal
-environment and a time limit. Ghostscript runs in its safe mode. The PDF reader runs
-PDFium as WebAssembly, under Node's permission model: it can read only its own code
-and the job's directory, and has no network. The operating system does not confine
-qpdf and Ghostscript further on every platform; the container work will add that.
+environment and a time limit. Ghostscript runs in its safe mode. pandoc runs in its
+sandbox, which stops it from reading other files, and may use 2 GB of memory. The
+PDF reader runs PDFium as WebAssembly, under Node's permission model: it can read
+only its own code and the job's directory, and has no network. The operating system
+does not confine qpdf, Ghostscript and pandoc further on every platform; the
+container work will add that.
 
 ## PDF to HTML
 
@@ -73,6 +75,14 @@ qpdf and Ghostscript further on every platform; the container work will add that
    and diagrams from the page as PNG and puts them in the same file.
 2. `server/conversion/pdf-html` drops running headers and page numbers, joins the
    parts of paragraphs, separates paragraphs the reader left together, and writes HTML.
+
+## Word to HTML
+
+1. pandoc writes the content with its pictures inside it, through the template
+   `data/docx-content.template`. The template keeps the title, subtitle, author,
+   date and abstract, which pandoc otherwise takes out of the text.
+2. `server/conversion/docx-html` removes links that are not to the page itself or to
+   web or mail addresses. The page around the content is the one PDFs get.
 
 ## Personal data
 
