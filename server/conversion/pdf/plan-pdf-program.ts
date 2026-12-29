@@ -1,7 +1,7 @@
 import type { JobRequest } from "../../../shared/job-request-schema.ts";
 
 export type ProgramPlan = Readonly<{
-  program: "qpdf" | "gs" | "read-pdf" | "pandoc";
+  program: "qpdf" | "gs" | "read-pdf" | "prepare-docx" | "pandoc";
   args: readonly string[];
   /** Exit codes that still mean a usable output file. */
   successCodes: readonly number[];

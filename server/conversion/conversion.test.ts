@@ -3,7 +3,7 @@ import { cleanFileName } from "./file-name/clean-file-name.ts";
 import { detectFileKind } from "./file-name/detect-file-kind.ts";
 import { nameOutput } from "./file-name/name-output.ts";
 import { planPdfProgram } from "./pdf/plan-pdf-program.ts";
-import { planProgram } from "./plan-program.ts";
+import { planPrograms } from "./plan-programs.ts";
 
 describe("file names", () => {
   test.each([
@@ -57,9 +57,11 @@ test("plans keep the input order and write only the output path", () => {
   expect(compress.args.slice(-2)).toEqual(["-sOutputFile=/out", "/a"]);
 });
 
-test("pandoc runs in its sandbox, with a memory limit", () => {
-  const { program, args } = planProgram("docx-to-html", ["/a.docx"], "/o.html");
-  expect(program).toBe("pandoc");
-  expect(args.slice(0, 4)).toEqual(["+RTS", "-M2G", "-RTS", "--sandbox"]);
-  expect(args.slice(-2)).toEqual(["--output=/o.html", "/a.docx"]);
+test("a Word file is prepared, then read in pandoc's sandbox", () => {
+  const [prepare, read] = planPrograms("docx-to-html", ["/a"], "/o.html");
+  expect(prepare?.program).toBe("prepare-docx");
+  expect(prepare?.args).toEqual(["/a", "/o.html.docx"]);
+  expect(read?.program).toBe("pandoc");
+  expect(read?.args.slice(0, 4)).toEqual(["+RTS", "-M2G", "-RTS", "--sandbox"]);
+  expect(read?.args.slice(-2)).toEqual(["--output=/o.html", "/o.html.docx"]);
 });

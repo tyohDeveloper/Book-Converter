@@ -13,8 +13,7 @@ export function WordTools({ selected, changes, isBusy }: Props) {
     <section aria-labelledby="word-title">
       <h2 id="word-title">Word tools</h2>
       <p className="muted" data-testid="text-word-hint">
-        Select one Word file (.docx) above. Text inside text boxes and some
-        fields is left out for now.
+        Select one Word file (.docx) above.
       </p>
       <button
         type="button"
