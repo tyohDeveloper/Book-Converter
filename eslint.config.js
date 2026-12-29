@@ -44,7 +44,15 @@ const allow = (from, to) => ({
 });
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "test-results", "playwright-report"] },
+  {
+    ignores: [
+      "dist",
+      ".books",
+      "coverage",
+      "test-results",
+      "playwright-report",
+    ],
+  },
   {
     linterOptions: { reportUnusedDisableDirectives: "error" },
     plugins: { app: { rules: { "one-export": oneExport } } },
@@ -73,7 +81,11 @@ export default tseslint.config(
       "boundaries/include": ["server/**", "shared/**", "client/src/**"],
       "boundaries/files-single-match": true,
       "boundaries/files": [
-        role("entry", ["server/main.ts", "client/src/main.tsx"]),
+        role("entry", [
+          "server/main.ts",
+          "server/read-pdf.ts",
+          "client/src/main.tsx",
+        ]),
         role("pure", [
           "server/conversion/**/*.ts",
           "shared/*.ts",

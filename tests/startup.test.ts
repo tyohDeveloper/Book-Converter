@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env, execPath } from "node:process";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createProgramRunner } from "../server/platform/create-program-runner.ts";
 
 let parent: string;
@@ -58,6 +58,19 @@ test("stopping a program also stops the helpers it started", async () => {
   expect(await run).toMatchObject({ failure: { code: "cancelled" } });
   await new Promise((resolve) => setTimeout(resolve, 2500));
   expect(await readdir(root)).toEqual([]);
+});
+
+test("the PDF reader can read only its own code and work directory", async () => {
+  await writeFile(join(parent, "secret.pdf"), "x");
+  const plan = {
+    program: "read-pdf",
+    args: [join(parent, "secret.pdf"), join(root, "out")],
+    successCodes: [0],
+  } as const;
+  const log = vi.spyOn(console, "error").mockReturnValue();
+  await createProgramRunner().run(plan, root, new AbortController().signal);
+  expect(log.mock.calls.flat().join(" ")).toContain("ERR_ACCESS_DENIED");
+  log.mockRestore();
 });
 
 test("a program that runs too long is reported as such", async () => {

@@ -1,7 +1,7 @@
 import type { JobRequest } from "../../../shared/job-request-schema.ts";
 
 export type ProgramPlan = Readonly<{
-  program: "qpdf" | "gs";
+  program: "qpdf" | "gs" | "read-pdf";
   args: readonly string[];
   /** Exit codes that still mean a usable output file. */
   successCodes: readonly number[];
@@ -19,26 +19,30 @@ const compressionArgs = [
   "-dDetectDuplicateImages=true",
 ] as const;
 
+// With an explicit range, qpdf says why it cannot open a file.
+const toRange = (path: string) => [`--file=${path}`, "--range=1-z"];
+
 /** Chooses the program and arguments for a job. */
 export function planPdfProgram(
   operation: JobRequest["operation"],
   inputPaths: readonly string[],
   outputPath: string,
 ): ProgramPlan {
-  if (operation === "combine") {
-    // With an explicit range, qpdf says why it cannot open a file.
-    const pages = inputPaths.flatMap((path) => [
-      `--file=${path}`,
-      "--range=1-z",
-    ]);
-    const args = ["--empty", "--pages", ...pages, "--", outputPath];
-    // qpdf exits with 3 when it repaired something and still wrote the file.
-    return { program: "qpdf", args, successCodes: [0, 3] };
+  switch (operation) {
+    case "combine": {
+      const pages = inputPaths.flatMap(toRange);
+      const args = ["--empty", "--pages", ...pages, "--", outputPath];
+      // qpdf exits with 3 when it repaired something and still wrote the file.
+      return { program: "qpdf", args, successCodes: [0, 3] };
+    }
+    case "compress": {
+      const output = `-sOutputFile=${outputPath}`;
+      const args = [...compressionArgs, output, ...inputPaths];
+      return { program: "gs", args, successCodes: [0] };
+    }
+    case "pdf-to-html": {
+      const args = [...inputPaths, outputPath];
+      return { program: "read-pdf", args, successCodes: [0] };
+    }
   }
-  const args = [
-    ...compressionArgs,
-    `-sOutputFile=${outputPath}`,
-    ...inputPaths,
-  ];
-  return { program: "gs", args, successCodes: [0] };
 }

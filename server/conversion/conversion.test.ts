@@ -24,6 +24,9 @@ describe("file names", () => {
     expect(nameOutput({ operation: "compress", fileId }, "One.PDF")).toBe(
       "One-compressed.pdf",
     );
+    expect(nameOutput({ operation: "pdf-to-html", fileId }, "One.pdf")).toBe(
+      "One.html",
+    );
     expect(nameOutput(combine, "")).toBe("Book.pdf");
     expect(nameOutput({ ...combine, name: "Book.pdf" }, "")).toBe("Book.pdf");
   });

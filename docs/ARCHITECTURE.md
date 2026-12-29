@@ -15,7 +15,7 @@ files in a temporary directory. It converts by running outside programs.
 | PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                    |
 | DATA             | `data`, `client/src/tokens.css`                                           |
 | PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                    |
-| Entry points     | `server/main.ts`, `client/src/main.tsx`                                   |
+| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `client/src/main.tsx`             |
 
 There is no PURE-CORE, MODEL or REMOTE. Design tokens are the custom properties in
 `client/src/tokens.css`.
@@ -57,10 +57,21 @@ and empties it. `data/limits.json` holds the size and time limits.
 
 ## Outside programs
 
-qpdf combines and Ghostscript compresses. Each runs as a separate process with a
-fixed argument list, no shell, a minimal environment and a time limit. Ghostscript
-runs in its safe mode. Neither is confined by the operating system yet; the
-container work will add that.
+qpdf combines and Ghostscript compresses. `server/read-pdf.ts` reads a PDF for
+conversion to HTML; it is started as a program too, so a PDF that hangs or crashes
+it cannot stop the server.
+
+Each runs as a separate process with a fixed argument list, no shell, a minimal
+environment and a time limit. Ghostscript runs in its safe mode. The PDF reader runs
+PDFium as WebAssembly, under Node's permission model: it can read only its own code
+and the job's directory, and has no network. The operating system does not confine
+qpdf and Ghostscript further on every platform; the container work will add that.
+
+## PDF to HTML
+
+1. The reader reports each page's blocks in reading order as JSON.
+2. `server/conversion/pdf-html` drops running headers and page numbers, joins the
+   parts of paragraphs, separates paragraphs the reader left together, and writes HTML.
 
 ## Personal data
 

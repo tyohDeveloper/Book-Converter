@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { link, mkdir, open, rename, rm } from "node:fs/promises";
+import { link, mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import type { Blobs, Draft } from "../workflows/ports.ts";
@@ -35,6 +35,10 @@ function createWorkBlobs(root: string) {
       ),
     writeDraft: (source: Readable, path: string, maxBytes: number) =>
       flatten(captureStorage(() => writeDraft(source, path, maxBytes))),
+    readJson: (path: string) =>
+      captureStorage(async (): Promise<unknown> =>
+        JSON.parse(await readFile(path, "utf8")),
+      ),
     readDraft: (path: string) => flatten(captureStorage(() => readDraft(path))),
   };
 }

@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { makePdf } from "../make-pdf.ts";
+import { makeTextPdf } from "../make-text-pdf.ts";
 
 const pdf = (name: string, pages: number) => ({
   name,
@@ -67,6 +68,21 @@ test("upload, combine, reload, download, clean up", async ({ page }) => {
   await expectAccessible(page);
   await page.getByTestId("button-cleanup-cancel").click();
   await expect(list).toContainText("One.pdf");
+  await cleanUp(page);
+});
+
+test("converts one PDF to HTML", async ({ page }) => {
+  await open(page);
+  const text = makeTextPdf([[{ text: "A short book.", x: 40, y: 440 }]]);
+  const upload = page.getByTestId("input-files-upload");
+  await upload.setInputFiles({ ...pdf("Short.pdf", 1), buffer: text });
+  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Short/ }).check();
+  await page.getByTestId("button-tools-html").click();
+  await expect(page.getByTestId("display-job-status")).toHaveText(
+    "Created Short.html.",
+  );
+  await expectAccessible(page);
   await cleanUp(page);
 });
 

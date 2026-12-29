@@ -1,11 +1,11 @@
 import type { JobRequest } from "../../../shared/job-request-schema.ts";
 import { cleanFileName } from "./clean-file-name.ts";
 
-/** Names a job's PDF from the request and its first input. */
+/** Names a job's output from the request and its first input. */
 export function nameOutput(request: JobRequest, firstInput: string): string {
-  if (request.operation === "compress") {
-    return `${firstInput.replace(/\.pdf$/i, "")}-compressed.pdf`;
-  }
+  const base = firstInput.replace(/\.pdf$/i, "");
+  if (request.operation === "compress") return `${base}-compressed.pdf`;
+  if (request.operation === "pdf-to-html") return `${base}.html`;
   const name = cleanFileName(request.name);
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }

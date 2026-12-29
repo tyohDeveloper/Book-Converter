@@ -21,6 +21,7 @@ export type Blobs = Readonly<{
     maxBytes: number,
   ) => Promise<Result<Draft>>;
   readDraft: (path: string) => Promise<Result<Draft>>;
+  readJson: (path: string) => Promise<Result<unknown>>;
   keep: (sessionId: string, draft: Draft) => Promise<Result<null>>;
   remove: (sessionId: string, hash: string) => Promise<Result<null>>;
   /** Gives a job a session file under a name its program accepts. */

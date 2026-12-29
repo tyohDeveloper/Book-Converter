@@ -1,6 +1,7 @@
 import { kill } from "node:process";
 import type { Result } from "../../shared/result.ts";
 import type { Programs } from "../workflows/ports.ts";
+import { findProgram } from "./find-program.ts";
 import { startProgram } from "./start-program.ts";
 import { waitForExit, type Exit } from "./wait-for-exit.ts";
 
@@ -35,9 +36,10 @@ function stopGroup(pid: number | undefined): void {
 
 export function createProgramRunner(): Programs {
   return {
-    run: async ({ program, args, successCodes }, workDirectory, signal) => {
+    run: async (plan, workDirectory, signal) => {
       if (isStopped(signal)) return describeStop(signal);
-      const child = startProgram(program, args, workDirectory);
+      const { path, args } = findProgram(plan, workDirectory);
+      const child = startProgram(path, args, workDirectory);
       const stop = () => {
         stopGroup(child.pid);
       };
@@ -45,10 +47,11 @@ export function createProgramRunner(): Programs {
       const exit = await waitForExit(child);
       signal.removeEventListener("abort", stop);
       if (isStopped(signal)) return describeStop(signal);
-      const isDone = exit.code !== null && successCodes.includes(exit.code);
+      const isDone =
+        exit.code !== null && plan.successCodes.includes(exit.code);
       return isDone
         ? { ok: true, value: null }
-        : describeFailure(program, exit);
+        : describeFailure(plan.program, exit);
     },
   };
 }

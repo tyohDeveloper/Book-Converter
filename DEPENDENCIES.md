@@ -8,6 +8,7 @@ Versions are in package-lock.json. Accepted licenses are in data/accepted-licens
 | react, react-dom      | Page                                                                      |
 | @tanstack/react-query | Session reads and polling                                                 |
 | zod                   | Checks data at every boundary                                             |
+| pdf-semantic-text     | Reads PDFs for conversion to HTML; see E-3 in docs/EXCEPTIONS.md          |
 | qpdf (system)         | Combines PDFs; replaces pdf-lib, which has had no release since 2021      |
 | ghostscript (system)  | Compresses PDFs; AGPL, run as a separate program and not distributed here |
 

@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Programs } from "../server/workflows/ports.ts";
 import { makePdf } from "./make-pdf.ts";
+import { makeTextPdf } from "./make-text-pdf.ts";
 import { startTestServer } from "./start-test-server.ts";
 
 type TestServer = Awaited<ReturnType<typeof startTestServer>>;
@@ -179,6 +180,34 @@ describe("jobs", () => {
     expect(job).toMatchObject({ status: "succeeded" });
     expect(job?.message).toContain("smaller");
     expect(after).toHaveLength(1);
+  });
+  test("a PDF becomes HTML, with a paragraph joined over the page", async () => {
+    const full = "It was the best of times and the worst of times and so it";
+    const page = (texts: string[]) =>
+      texts.map((text, index) => ({ text, x: 40, y: 440 - index * 12 }));
+    const pdf = makeTextPdf([
+      page(Array.from({ length: 30 }, () => full)),
+      page([full, "went on to the end."]),
+    ]);
+    const { files } = await server.view(upload("Book.pdf", pdf));
+    const request = { operation: "pdf-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after, job } = await server.finishJob();
+    expect(job?.message).toBe("Created Book.html.");
+    const output = after.find(({ origin }) => origin === "output");
+    expect(output).toMatchObject({ name: "Book.html", kind: "html" });
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    const html = await response.text();
+    expect(html.match(/<p>/g)).toHaveLength(1);
+    expect(html).toContain("and so it went on to the end.</p>");
+  });
+  test("a PDF without text says so", async () => {
+    const { files } = await server.view(upload("scan.pdf", makePdf(1)));
+    const request = { operation: "pdf-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { job } = await server.finishJob();
+    expect(job).toMatchObject({ status: "failed" });
+    expect(job?.message).toContain("scan");
   });
   test("a damaged PDF fails with a message and leaves no work files", async () => {
     await upload("a.pdf", Buffer.from("%PDF-1.4 broken"));

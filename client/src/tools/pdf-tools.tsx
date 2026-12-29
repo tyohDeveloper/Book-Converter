@@ -10,14 +10,19 @@ type Props = Readonly<{
 
 export function PdfTools({ selected, changes, isBusy }: Props) {
   const [name, setName] = useState("Combined");
-  const [first] = selected;
+  const only = selected.length === 1 ? selected[0] : undefined;
   const fileIds = selected.map(({ id }) => id);
   const canCombine = !isBusy && selected.length > 1 && name.trim() !== "";
+  const startOnly = (operation: "compress" | "pdf-to-html") => {
+    if (only) void changes.startJob({ operation, fileId: only.id });
+  };
   return (
     <section aria-labelledby="tools-title">
       <h2 id="tools-title">PDF tools</h2>
       <p className="muted" data-testid="text-tools-hint">
         Select PDFs above. They are combined in the order you select them.
+        Compressing and converting take one PDF at a time. HTML has the text
+        only: pictures are not converted yet.
       </p>
       {selected.length > 1 && (
         <ol data-testid="display-tools-order">
@@ -53,17 +58,24 @@ export function PdfTools({ selected, changes, isBusy }: Props) {
         <button
           type="button"
           className="primary"
-          disabled={isBusy || selected.length !== 1 || !first}
+          disabled={isBusy || !only}
           data-testid="button-tools-compress"
           onClick={() => {
-            if (first)
-              void changes.startJob({
-                operation: "compress",
-                fileId: first.id,
-              });
+            startOnly("compress");
           }}
         >
           Compress
+        </button>
+        <button
+          type="button"
+          className="primary"
+          disabled={isBusy || !only}
+          data-testid="button-tools-html"
+          onClick={() => {
+            startOnly("pdf-to-html");
+          }}
+        >
+          Convert to HTML
         </button>
       </div>
     </section>

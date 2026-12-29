@@ -7,6 +7,7 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
     name: z.string().trim().min(1).max(200),
   }),
   z.object({ operation: z.literal("compress"), fileId: z.uuid() }),
+  z.object({ operation: z.literal("pdf-to-html"), fileId: z.uuid() }),
 ]);
 
 export type JobRequest = Readonly<z.infer<typeof jobRequestSchema>>;

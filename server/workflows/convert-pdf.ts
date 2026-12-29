@@ -6,6 +6,7 @@ import type { StoredFile } from "../session/session-state.ts";
 import type { Blobs, Draft } from "./ports.ts";
 import { storeDraft } from "./store-draft.ts";
 import type { Workspace } from "./workspace.ts";
+import { writeHtml } from "./write-html.ts";
 
 export type PdfJob = Readonly<{
   sessionId: string;
@@ -24,7 +25,8 @@ async function storeOutput(
     return { ok: true, value: "Compressing would not make this PDF smaller." };
   }
   const name = nameOutput(request, first?.name ?? "");
-  const description = { name, kind: "pdf", origin: "output" } as const;
+  const kind = request.operation === "pdf-to-html" ? "html" : "pdf";
+  const description = { name, kind, origin: "output" } as const;
   const stored = await storeDraft(workspace, sessionId, draft, description);
   return stored.ok ? { ok: true, value: `Created ${name}.` } : stored;
 }
@@ -55,6 +57,9 @@ export async function convertPdf(
   const plan = planPdfProgram(job.request.operation, inputs.value, path);
   const run = await programs.run(plan, directory, signal);
   if (!run.ok) return run;
-  const draft = await blobs.readDraft(path);
+  const draft =
+    job.request.operation === "pdf-to-html"
+      ? await writeHtml(workspace, job.inputs[0]?.name ?? "", path)
+      : await blobs.readDraft(path);
   return draft.ok ? storeOutput(workspace, job, draft.value) : draft;
 }

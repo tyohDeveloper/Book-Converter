@@ -1,6 +1,7 @@
 # Book Converter
 
-Combines and compresses PDFs in a web page backed by a small server. More
+Combines and compresses PDFs and converts them to HTML, in a web page backed by a
+small server. More
 conversions are being moved from the previous version; see docs/PORTING.md.
 
 One person uses it at a time. A second window is told it is in use and can take
