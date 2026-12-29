@@ -16,6 +16,7 @@ export function planHeadings(blocks: readonly PdfBlock[]): readonly Level[] {
     sizes.indexOf(size) !== sizes.lastIndexOf(size);
   const firstRepeated = sizes.findIndex(isRepeated);
   const titleLines = firstRepeated === -1 ? 1 : firstRepeated;
+  // bug: pdf-heading-levels
   const ranks = sizes
     .slice(titleLines)
     .filter((size, index, rest) => rest.indexOf(size) === index)

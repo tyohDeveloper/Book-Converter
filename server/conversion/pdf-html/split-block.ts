@@ -33,6 +33,7 @@ export function splitBlock(
   fullLine: number,
 ): readonly PdfBlock[] {
   const lines = block.text.split("\n");
+  // bug: pdf-merged-paragraphs
   const isEnd = (line: string) =>
     isContentsEntry.test(line) ||
     (line.length < fullLine * shortLine && endsSentence.test(line));

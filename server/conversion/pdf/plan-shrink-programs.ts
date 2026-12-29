@@ -7,6 +7,7 @@ const repackArgs = [
   "--compression-level=9",
 ] as const;
 
+// bug: shrink-form-fields
 const redrawArgs = [
   "-sDEVICE=pdfwrite",
   "-dSAFER",
@@ -33,6 +34,7 @@ export function planShrinkPrograms(
   const redraw = [...redrawArgs, `-sOutputFile=${outputPath}`, ...inputPaths];
   return [
     { program: "qpdf", args: repack, successCodes: [0, 3] },
+    // bug: shrink-slow-jpeg-2000
     { program: "gs", args: redraw, successCodes: [0] },
   ];
 }

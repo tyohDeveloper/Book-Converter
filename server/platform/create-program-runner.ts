@@ -34,6 +34,7 @@ function describeFailure(plan: ProgramPlan, exit: Exit): Result<null> {
   const { program } = plan;
   console.error(`${program}:`, exit.details);
   const missing = `${program} is not installed on the server.`;
+  // bug: shrink-misleading-error
   const message = exit.hasStarted ? describeDamage(plan) : missing;
   return { ok: false, failure: { code: "conversion-failed", message } };
 }

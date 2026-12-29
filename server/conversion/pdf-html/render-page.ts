@@ -19,6 +19,7 @@ export function renderPage(
   content: string,
   extraStyle = "",
 ): string {
+  // bug: page-language
   return `<!doctype html>
 <html>
 <head>
