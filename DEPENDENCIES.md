@@ -1,0 +1,26 @@
+# Dependencies
+
+Versions are in package-lock.json. Accepted licenses are in data/accepted-licenses.json.
+
+| Package               | Why                                                                       |
+| --------------------- | ------------------------------------------------------------------------- |
+| express               | HTTP routing and static files                                             |
+| react, react-dom      | Page                                                                      |
+| @tanstack/react-query | Session reads and polling                                                 |
+| zod                   | Checks data at every boundary                                             |
+| qpdf (system)         | Combines PDFs; replaces pdf-lib, which has had no release since 2021      |
+| ghostscript (system)  | Compresses PDFs; AGPL, run as a separate program and not distributed here |
+
+Development only:
+
+| Package                                                                        | Why                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| typescript, @types/*                                                           | Type check. Held at 6.0 until typescript-eslint supports a later version |
+| vite, @vitejs/plugin-react                                                     | Client build                                                             |
+| eslint, typescript-eslint, eslint-plugin-boundaries, eslint-plugin-react-hooks | Lint and role imports                                                    |
+| prettier                                                                       | Format                                                                   |
+| vitest, @vitest/coverage-v8                                                    | Unit and server tests                                                    |
+| @playwright/test, @axe-core/playwright                                         | Browser and accessibility tests                                          |
+| knip                                                                           | Unused code                                                              |
+| size-limit, @size-limit/file                                                   | Size budget                                                              |
+| secretlint, @secretlint/secretlint-rule-preset-recommend                       | Secret scan                                                              |
