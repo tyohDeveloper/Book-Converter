@@ -78,9 +78,9 @@ test("converts one PDF to HTML", async ({ page }) => {
   const text = makeTextPdf([[{ text: "A short book.", x: 40, y: 440 }]]);
   const upload = page.getByTestId("input-files-upload");
   await upload.setInputFiles({ ...pdf("Short.pdf", 1), buffer: text });
-  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short/ }).check();
-  await page.getByTestId("button-tools-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
     "Created Short.html.",
   );
@@ -118,10 +118,9 @@ test("converts one Word file to HTML", async ({ page }) => {
     mimeType: "application/octet-stream",
     buffer: makeDocx(body),
   });
-  await expect(page.getByTestId("button-word-html")).toBeDisabled();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short/ }).check();
-  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
-  await page.getByTestId("button-word-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
     "Created Short.html.",
   );
@@ -138,7 +137,7 @@ test("turns a Word file into HTML, and that into an EPUB", async ({ page }) => {
   });
   await expect(page.getByTestId("button-epub-make")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short.docx/ }).check();
-  await page.getByTestId("button-word-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("button-epub-make")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short.html/ }).check();
   await page.getByTestId("input-epub-title").fill("A Short Book");
@@ -159,9 +158,9 @@ test("turns an EPUB into HTML", async ({ page }) => {
     mimeType: "application/epub+zip",
     buffer: makeEpub({}),
   });
-  await expect(page.getByTestId("button-epub-html")).toBeDisabled();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Book.epub/ }).check();
-  await page.getByTestId("button-epub-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("display-job-status")).toContainText(
     "Created Book.html with title “Life & Times”",
   );

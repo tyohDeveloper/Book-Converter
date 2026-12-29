@@ -23,7 +23,7 @@ export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
   const canMake = !isBusy && only !== undefined && pictures.length < 2;
   return (
     <section aria-labelledby="epub-title">
-      <h2 id="epub-title">Make an EPUB</h2>
+      <h2 id="epub-title">Make an EPUB from HTML</h2>
       <p className="muted" id="epub-hint" data-testid="text-epub-hint">
         Select one HTML file above, and a JPEG or PNG picture too if you want a
         cover. Convert other files to HTML first. Anything left blank comes from

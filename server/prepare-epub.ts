@@ -61,6 +61,7 @@ if (isProtected(encryption, book.spine)) {
     Object.fromEntries(pictures),
     language,
   );
+  // bug: epub-styled-emphasis
   const options = { style: epubStyle, author, language };
   await writeFile(output, renderPage(title, html, options));
   const done = { ...report, missingPictures };
