@@ -25,7 +25,7 @@ function requireKind(file: StoredFile, wanted: Wanted): Result<StoredFile> {
   return { ok: false, failure: { code: "unsupported-file", message } };
 }
 
-const cover: Wanted = { kinds: ["jpeg", "png"], label: "a JPEG or PNG" };
+const picture: Wanted = { kinds: ["jpeg", "png"], label: "a JPEG or PNG" };
 
 /** Lists what a job reads and what kind each file must be. */
 function listWanted(
@@ -35,9 +35,11 @@ function listWanted(
   if (request.operation === "combine")
     return request.fileIds.map((id) => [id, wanted]);
   const first = [request.fileId, wanted] as const;
-  return request.operation === "make-epub" && request.coverId !== null
-    ? [first, [request.coverId, cover]]
-    : [first];
+  if (request.operation !== "make-epub") return [first];
+  const { cover } = request;
+  return cover === null || cover === "first-page"
+    ? [first]
+    : [first, [cover, picture]];
 }
 
 /** Finds the files a job reads, in the order the request gives them. */

@@ -13,7 +13,8 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("make-epub"),
     fileId: z.uuid(),
-    coverId: z.uuid().nullable(),
+    /** A picture's identifier, or a PDF's own first page. */
+    cover: z.union([z.uuid(), z.literal("first-page")]).nullable(),
     title: z.string().trim().max(500),
     author: z.string().trim().max(500),
     language: z

@@ -111,7 +111,7 @@ describe("jobs", () => {
     expect(codeOf(select(["a", "z"]))).toBe("not-found");
     const page = {
       fileId: "c",
-      coverId: null,
+      cover: null,
       title: "",
       author: "",
       language: "",
@@ -119,7 +119,7 @@ describe("jobs", () => {
     const make = { operation: "make-epub", ...page } as const;
     expect(codeOf(selectJobInputs(state, make))).toBe("ok");
     expect(codeOf(selectJobInputs(state, { ...make, fileId: "a" }))).toBe("ok");
-    expect(codeOf(selectJobInputs(state, { ...make, coverId: "a" }))).toBe(
+    expect(codeOf(selectJobInputs(state, { ...make, cover: "a" }))).toBe(
       "unsupported-file",
     );
     const compress = { operation: "compress", fileId: "a" } as const;

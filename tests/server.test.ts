@@ -418,7 +418,7 @@ describe("Word files", () => {
 describe("EPUBs", () => {
   const convert = async (name: string, page: string | Buffer, details = {}) => {
     const { files } = await server.view(upload(name, Buffer.from(page)));
-    const blank = { title: "", author: "", language: "", coverId: null };
+    const blank = { title: "", author: "", language: "", cover: null };
     const request = { operation: "make-epub", fileId: files[0]?.id };
     await server.call("POST", "job", { ...request, ...blank, ...details });
     const { files: after, job } = await server.finishJob();
@@ -462,7 +462,12 @@ describe("EPUBs", () => {
     expect(word.read("text/ch001.xhtml")).toContain("One</h1>");
     await server.call("POST", "cleanup", {});
     const text = [{ text: "A short book.", x: 40, y: 440 }];
-    const pdf = await convert("Scan.pdf", makeTextPdf([text]));
+    const pdf = await convert("Scan.pdf", makeTextPdf([text]), {
+      cover: "first-page",
+    });
+    expect(pdf.read("content.opf")).toMatch(
+      /<item[^>]*properties="cover-image"[^>]*image\/jpeg/,
+    );
     expect(pdf.job?.message).toContain("Created Scan.epub");
     expect(pdf.read("text/ch001.xhtml")).toContain("A short book.");
     const { files } = await server.view(server.call("GET", "session"));
@@ -484,7 +489,7 @@ describe("EPUBs", () => {
   });
   test("say why a PDF without text cannot be one", async () => {
     const { files } = await server.view(upload("scan.pdf", makePdf(1)));
-    const details = { title: "", author: "", language: "", coverId: null };
+    const details = { title: "", author: "", language: "", cover: null };
     const request = { operation: "make-epub", fileId: files[0]?.id };
     await server.call("POST", "job", { ...request, ...details });
     expect((await server.finishJob()).job?.message).toContain("scan");
@@ -499,7 +504,7 @@ describe("EPUBs", () => {
     const { files: both } = await server.view(
       upload("Word.docx", makeDocx("<w:p><w:r><w:t>Text</w:t></w:r></w:p>")),
     );
-    const details = { title: "", author: "", language: "", coverId };
+    const details = { title: "", author: "", language: "", cover: coverId };
     const request = { operation: "make-epub", fileId: both[1]?.id };
     await server.call("POST", "job", { ...request, ...details });
     const { files: after, job } = await server.finishJob();
@@ -522,7 +527,7 @@ describe("EPUBs", () => {
   test("need a book and a possible language", async () => {
     const { files } = await server.view(upload("a.css", Buffer.from("a")));
     const request = { operation: "make-epub", fileId: files[0]?.id };
-    const details = { title: "", author: "", language: "", coverId: null };
+    const details = { title: "", author: "", language: "", cover: null };
     const refused = await server.call("POST", "job", {
       ...request,
       ...details,

@@ -19,7 +19,10 @@ const empty = { title: "", author: "", language: "" };
 export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
   const [details, setDetails] = useState(empty);
   const only = selected.length === 1 ? selected[0] : undefined;
-  const [cover = null] = pictures;
+  const [usesFirstPage, setUsesFirstPage] = useState(false);
+  const [picture] = pictures;
+  const hasFirstPage = only?.kind === "pdf" && !picture;
+  const firstPage = hasFirstPage && usesFirstPage ? "first-page" : null;
   const canMake = !isBusy && only !== undefined && pictures.length < 2;
   return (
     <section aria-labelledby="epub-title">
@@ -48,6 +51,18 @@ export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
           </label>
         ))}
       </div>
+      <label className="row">
+        <input
+          type="checkbox"
+          checked={usesFirstPage}
+          disabled={!hasFirstPage}
+          data-testid="checkbox-epub-first-page"
+          onChange={(event) => {
+            setUsesFirstPage(event.target.checked);
+          }}
+        />
+        Use the first page of the PDF as the cover
+      </label>
       <p>
         <button
           type="button"
@@ -59,7 +74,7 @@ export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
               void changes.startJob({
                 operation: "make-epub",
                 fileId: only.id,
-                coverId: cover?.id ?? null,
+                cover: picture?.id ?? firstPage,
                 ...details,
               });
           }}

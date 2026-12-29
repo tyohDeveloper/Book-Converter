@@ -108,7 +108,8 @@ through, because its index is at the end; both programs need the whole file.
 ## EPUB
 
 A PDF or Word file is first converted to HTML as above, in the job's directory. That
-page is not kept. A selected JPEG or PNG becomes the cover.
+page is not kept. A selected JPEG or PNG becomes the cover, or Ghostscript draws the first page of
+a PDF as one.
 
 1. `server/prepare-html.ts` reads the page as a browser would and removes scripts,
    forms, dead links and every address that would load something: only pictures
