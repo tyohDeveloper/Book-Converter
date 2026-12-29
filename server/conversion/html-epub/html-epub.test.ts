@@ -5,11 +5,15 @@ import { prepareBook } from "./prepare-book.ts";
 
 const blank = { title: "", author: "", language: "" };
 const clean = (body: string) =>
-  prepareBook(body, blank, "File").html.replace(/^.*?utf-8">/, "");
+  prepareBook(body, blank, "File").html.replace(
+    /^.*?utf-8">(?:<h1[^>]*>File<\/h1>)?/,
+    "",
+  );
 const picture = "data:image/png;base64,AAAA";
 
 describe("what an EPUB cannot hold", () => {
   test.each([
+    ["<p>a</p><main><p>b</p></main><p>c</p>", "<p>a</p><p>b</p><p>c</p>"],
     ["<p>a<script>b</script><style>c</style></p>", "<p>a</p>"],
     ['<p onclick="x()">a</p>', "<p>a</p>"],
     ['<iframe src="/etc/passwd"></iframe><p>a</p>', "<p>a</p>"],
@@ -58,6 +62,13 @@ test("details come from the user, then the page, then a default", () => {
   });
   const bare = prepareBook('<html lang="_"><p>a</p></html>', blank, "File");
   expect(bare.details).toEqual({ title: "File", author: "", language: "en" });
+});
+
+test("a page that does not start with its heading gets the title", () => {
+  const start = (body: string) =>
+    prepareBook(body, { ...blank, title: "A & B" }, "").html;
+  expect(start("<p>a</p>")).toMatch(/<h1[^>]*>A &amp; B<\/h1><p>/);
+  expect(start("<main>\n<h1>B</h1></main>")).not.toContain("A &amp; B");
 });
 
 describe("where chapters start", () => {
