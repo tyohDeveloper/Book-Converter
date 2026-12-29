@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { cleanFileName } from "./file-name/clean-file-name.ts";
 import { detectFileKind } from "./file-name/detect-file-kind.ts";
 import { nameOutput } from "./file-name/name-output.ts";
+import { describeShrinking } from "./pdf/describe-shrinking.ts";
+import { isWorthRedrawing } from "./pdf/is-worth-redrawing.ts";
 import { planPdfProgram } from "./pdf/plan-pdf-program.ts";
 import { planPrograms } from "./plan-programs.ts";
 
@@ -52,9 +54,17 @@ test("plans keep the input order and write only the output path", () => {
     "--",
     "/out",
   ]);
-  const compress = planPdfProgram("compress", ["/a"], "/out");
-  expect(compress.args).toContain("-dSAFER");
-  expect(compress.args.slice(-2)).toEqual(["-sOutputFile=/out", "/a"]);
+  const [repack, redraw] = planPrograms("compress", ["/a"], "/out");
+  expect(repack?.args.slice(-2)).toEqual(["/a", "/out.repacked.pdf"]);
+  expect(redraw?.args).toContain("-dSAFER");
+  expect(redraw?.args.slice(-2)).toEqual(["-sOutputFile=/out", "/a"]);
+});
+
+test("pictures lose quality only when that saves a tenth more", () => {
+  expect(isWorthRedrawing(90, 100)).toBe(true);
+  expect(isWorthRedrawing(91, 100)).toBe(false);
+  expect(describeShrinking("a.pdf", 1000, 391)).toContain("60% smaller");
+  expect(describeShrinking("a.pdf", 1000, 999)).toContain("less than 1%");
 });
 
 test("a Word file is prepared, then read in pandoc's sandbox", () => {

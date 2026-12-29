@@ -13,6 +13,7 @@ import type { SessionView } from "../shared/session-view-schema.ts";
 
 const limits = {
   maxFileBytes: 20_000,
+  maxShrinkBytes: 200_000,
   maxSessionBytes: 30_000,
   jobTimeoutMs: 60_000,
 };

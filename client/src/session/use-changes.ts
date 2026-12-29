@@ -27,11 +27,12 @@ async function download(file: FileView, setError: Status["setError"]) {
 /** The changes a view can ask for, with what is in progress and what failed. */
 export function useChanges(show: (reply: Reply<SessionView>) => void) {
   const { error, busy, change, setError } = useChangeStatus(show);
-  const { deleteFile, startJob, cancelJob, cleanUp } = changeRequests;
+  const { deleteFile, startJob, shrink, cancelJob, cleanUp } = changeRequests;
   return {
     error,
     busy,
     upload: (files: readonly File[]) => uploadAll(files, change),
+    shrink: (file: File) => change(`Sending ${file.name}`, () => shrink(file)),
     download: (file: FileView) => download(file, setError),
     deleteFile: (file: FileView) =>
       change(`Removing ${file.name}`, () => deleteFile(file)),

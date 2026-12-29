@@ -5,6 +5,8 @@ import type { Blobs, Programs } from "./ports.ts";
 
 type Limits = Readonly<{
   maxFileBytes: number;
+  /** For a PDF that is only shrunk, and so not kept. */
+  maxShrinkBytes: number;
   maxSessionBytes: number;
   jobTimeoutMs: number;
 }>;

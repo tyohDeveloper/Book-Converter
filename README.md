@@ -1,6 +1,6 @@
 # Book Converter
 
-Combines and compresses PDFs, and converts PDF and Word files to HTML, in a web page
+Combines and shrinks PDFs, and converts PDF and Word files to HTML, in a web page
 backed by a small server. More conversions are being moved from the previous version;
 see docs/PORTING.md.
 

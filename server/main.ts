@@ -15,6 +15,7 @@ import { createWorkspace } from "./workflows/create-workspace.ts";
 const limitsSchema = z.object({
   schemaVersion: z.literal(1),
   maxFileBytes: z.int().positive(),
+  maxShrinkBytes: z.int().positive(),
   maxSessionBytes: z.int().positive(),
   jobTimeoutMs: z.int().positive(),
 });

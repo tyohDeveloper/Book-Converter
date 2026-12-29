@@ -24,11 +24,14 @@ Correct output, for every conversion that applies:
 `npm run test:books` converts the PDF test books and compares them with their texts.
 `data/test-books.json` lists them.
 
+Most work ends in an EPUB, so HTML to EPUB comes before the other output formats.
+
 The previous version's output is worth a look only to find mistakes to avoid.
 
 | Feature                                                         | State                                                                                                              |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Combine PDFs, compress PDF                                      | Done; not yet tried on real books                                                                                  |
+| Combine PDFs                                                    | Done; not yet tried on real books                                                                                  |
+| Shrink PDF                                                      | Done; tried on six real books                                                                                      |
 | PDF to HTML                                                     | Text, headings, emphasis, joined paragraphs, linked footnotes and pictures done; the rest is in the plan (issue 5) |
 | HTML to EPUB                                                    | To do                                                                                                              |
 | DOCX to HTML                                                    | Done, except EMF and WMF pictures and uneven tables; known faults are in the plan (issue 6)                        |

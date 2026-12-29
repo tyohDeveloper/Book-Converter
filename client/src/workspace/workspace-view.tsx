@@ -8,6 +8,7 @@ import { UploadPanel } from "../files/upload-panel.tsx";
 import { useChanges } from "../session/use-changes.ts";
 import { JobStatus } from "../tools/job-status.tsx";
 import { PdfTools } from "../tools/pdf-tools.tsx";
+import { ShrinkTool } from "../tools/shrink-tool.tsx";
 import { WordTools } from "../tools/word-tools.tsx";
 
 type Props = Readonly<{
@@ -54,6 +55,7 @@ export function WorkspaceView({ session, show }: Props) {
         </ul>
       </section>
       <PdfTools selected={pdfs} changes={changes} isBusy={isBusy} />
+      <ShrinkTool selected={pdfs} changes={changes} isBusy={isBusy} />
       <WordTools selected={wordFiles} changes={changes} isBusy={isBusy} />
       <JobStatus job={job} changes={changes} />
       {changes.error !== "" && (

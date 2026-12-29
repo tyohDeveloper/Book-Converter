@@ -14,7 +14,9 @@ async function runInWorkDirectory(
   job: PdfJob,
   signal: AbortSignal,
 ): Promise<Result<string>> {
-  const directory = await workspace.blobs.createWorkDirectory(job.sessionId);
+  const directory = job.directory
+    ? ({ ok: true, value: job.directory } as const)
+    : await workspace.blobs.createWorkDirectory(job.sessionId);
   if (!directory.ok) return directory;
   const outcome = await convertPdf(workspace, job, directory.value, signal);
   const removed = await workspace.blobs.removeWorkDirectory(directory.value);

@@ -1,9 +1,11 @@
 import type { JobRequest } from "../../shared/job-request-schema.ts";
 import type { Result } from "../../shared/result.ts";
 import { nameOutput } from "../conversion/file-name/name-output.ts";
+import { describeShrinking } from "../conversion/pdf/describe-shrinking.ts";
 import { planPrograms } from "../conversion/plan-programs.ts";
 import type { StoredFile } from "../session/session-state.ts";
 import type { Blobs, Draft } from "./ports.ts";
+import { readSmallerDraft } from "./read-smaller-draft.ts";
 import { storeDraft } from "./store-draft.ts";
 import type { Workspace } from "./workspace.ts";
 import { writeDocxHtml } from "./write-docx-html.ts";
@@ -13,6 +15,8 @@ export type PdfJob = Readonly<{
   sessionId: string;
   request: JobRequest;
   inputs: readonly StoredFile[];
+  /** Set when the only input is already there, as `0.pdf`, and not stored. */
+  directory?: string;
 }>;
 
 async function storeOutput(
@@ -22,24 +26,29 @@ async function storeOutput(
 ): Promise<Result<string>> {
   const [first] = inputs;
   const inputBytes = first?.bytes ?? 0;
-  if (request.operation === "compress" && draft.bytes >= inputBytes) {
-    return { ok: true, value: "Compressing would not make this PDF smaller." };
+  const isShrinking = request.operation === "compress";
+  if (isShrinking && draft.bytes >= inputBytes) {
+    return { ok: true, value: "This PDF cannot be made smaller." };
   }
   const name = nameOutput(request, first?.name ?? "");
   const kind = request.operation.endsWith("-to-html") ? "html" : "pdf";
   const description = { name, kind, origin: "output" } as const;
   const stored = await storeDraft(workspace, sessionId, draft, description);
-  return stored.ok ? { ok: true, value: `Created ${name}.` } : stored;
+  const message = isShrinking
+    ? describeShrinking(name, inputBytes, draft.bytes)
+    : `Created ${name}.`;
+  return stored.ok ? { ok: true, value: message } : stored;
 }
 
 async function lendInputs(
   blobs: Blobs,
-  { sessionId, inputs }: PdfJob,
+  { sessionId, inputs, directory: received }: PdfJob,
   directory: string,
 ): Promise<Result<readonly string[]>> {
   const paths = inputs.map(
     ({ kind }, index) => `${directory}/${String(index)}.${kind}`,
   );
+  if (received) return { ok: true, value: paths };
   const lent = await Promise.all(
     inputs.map(({ hash }, i) => blobs.lend(sessionId, hash, paths[i] ?? "")),
   );
@@ -56,6 +65,8 @@ function readOutput(
     return writeHtml(workspace, name, path);
   if (request.operation === "docx-to-html")
     return writeDocxHtml(workspace, name, path);
+  if (request.operation === "compress")
+    return readSmallerDraft(workspace.blobs, path);
   return workspace.blobs.readDraft(path);
 }
 
