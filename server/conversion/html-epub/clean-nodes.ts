@@ -39,6 +39,8 @@ function describePicture(element: Tree.Element): Tree.ChildNode[] {
 function cleanElement(element: Tree.Element): Tree.ChildNode[] {
   const { tagName } = element;
   if (dropped.includes(tagName)) return [];
+  // Pandoc reads nothing outside a main element, so its content stands alone.
+  if (tagName === "main") return cleanNodes(element.childNodes);
   const attrs = cleanAttributes(tagName, element.attrs);
   const cleaned = { ...element, attrs };
   if (tagName === "img" && find(cleaned, "src") === "")
