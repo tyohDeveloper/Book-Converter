@@ -11,6 +11,7 @@ Versions are in package-lock.json. Accepted licenses are in data/accepted-licens
 | pdf-semantic-text     | Reads PDFs for conversion to HTML; see E-3 in docs/EXCEPTIONS.md                                 |
 | @embedpdf/pdfium      | PDFium as WebAssembly; draws the pictures in a PDF. The PDF reader uses the same copy            |
 | qpdf (system)         | Combines PDFs; replaces pdf-lib, which has had no release since 2021                             |
+| fflate                | Opens and writes the ZIP container of Word files, so text pandoc skips can be moved              |
 | pandoc (system)       | Reads Word files for conversion to HTML; GPL, run as a separate program and not distributed here |
 | ghostscript (system)  | Compresses PDFs; AGPL, run as a separate program and not distributed here                        |
 
