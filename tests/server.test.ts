@@ -1,0 +1,196 @@
+// @vitest-environment node
+import { execFile } from "node:child_process";
+import { once } from "node:events";
+import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import type { Programs } from "../server/workflows/ports.ts";
+import { makePdf } from "./make-pdf.ts";
+import { startTestServer } from "./start-test-server.ts";
+
+type TestServer = Awaited<ReturnType<typeof startTestServer>>;
+let server: TestServer;
+const run = promisify(execFile);
+const upload = (name: string, content: Buffer) =>
+  server.call("POST", `files?${name}`, content);
+const filesOnDisk = async () => {
+  const entries = await readdir(server.root, { recursive: true });
+  const details = await Promise.all(
+    entries.map((entry) => stat(join(server.root, entry))),
+  );
+  return details.filter((entry) => entry.isFile()).length;
+};
+
+/** A program that runs until it is stopped. */
+const endless: Programs = {
+  run: async (_plan, _directory, signal) => {
+    if (!signal.aborted) await once(signal, "abort");
+    const failure = { code: "cancelled", message: "Stopped." } as const;
+    return { ok: false, failure };
+  },
+};
+const restart = async (programs?: Programs) => {
+  await server.stop();
+  server = await startTestServer(programs);
+  await server.open();
+};
+
+beforeEach(async () => {
+  server = await startTestServer();
+  await server.open();
+});
+afterEach(() => server.stop());
+
+describe("files", () => {
+  test("uploads, renames, downloads and deletes", async () => {
+    const pdf = makePdf(1);
+    const { files } = await server.view(upload("Книга.pdf", pdf));
+    const [file] = files;
+    expect(file).toMatchObject({ name: "Книга.pdf", kind: "pdf" });
+    const path = `files/${file?.id ?? ""}`;
+    const renamed = await server.view(
+      server.call("PATCH", path, { name: "../New.pdf" }),
+    );
+    expect(renamed.files[0]?.name).toBe("New.pdf");
+    const download = await server.call("GET", path);
+    expect(download.headers.get("content-type")).toBe(
+      "application/octet-stream",
+    );
+    expect(Buffer.from(await download.arrayBuffer()).equals(pdf)).toBe(true);
+    const after = await server.view(server.call("DELETE", path));
+    expect(after.files).toEqual([]);
+    expect(await filesOnDisk()).toBe(0);
+  });
+  test("content shared by two files stays until both are deleted", async () => {
+    await upload("a.pdf", makePdf(1));
+    const { files } = await server.view(upload("b.pdf", makePdf(1)));
+    expect(await filesOnDisk()).toBe(1);
+    await server.call("DELETE", `files/${files[0]?.id ?? ""}`);
+    const kept = await server.call("GET", `files/${files[1]?.id ?? ""}`);
+    expect(kept.status).toBe(200);
+  });
+  test("refused uploads leave nothing on disk", async () => {
+    expect((await upload("a.pdf", Buffer.from("not a pdf"))).status).toBe(415);
+    expect((await upload("a.exe", Buffer.from("MZ"))).status).toBe(415);
+    expect((await upload("a.css", Buffer.alloc(20_001))).status).toBe(413);
+    expect((await upload("", makePdf(1))).status).toBe(400);
+    expect(await filesOnDisk()).toBe(0);
+  });
+  test("the session limit counts every file", async () => {
+    expect((await upload("a.css", Buffer.alloc(20_000, "a"))).status).toBe(200);
+    expect((await upload("b.css", Buffer.alloc(10_001, "b"))).status).toBe(413);
+    expect((await upload("c.css", Buffer.alloc(10_000, "c"))).status).toBe(200);
+  });
+});
+
+describe("scope-routes (C-10)", () => {
+  test.each([
+    ["GET", "session"],
+    ["GET", "storage"],
+    ["POST", "cleanup"],
+    ["POST", "files?a.pdf"],
+    ["GET", "files/x"],
+    ["PATCH", "files/x"],
+    ["DELETE", "files/x"],
+    ["DELETE", "job"],
+  ])("%s %s needs the live session", async (method, path) => {
+    for (const id of ["", "default-session", "../../etc"]) {
+      server.setSessionId(id);
+      expect((await server.call(method, path, {})).status).toBe(410);
+    }
+  });
+  test("a second window is told, and can take over", async () => {
+    await upload("a.pdf", makePdf(1));
+    const first = server.getSessionId();
+    expect(await server.open()).toBe(409);
+    expect(await server.open(true)).toBe(200);
+    expect(server.getSessionId()).not.toBe(first);
+    expect((await server.view(server.call("GET", "session"))).files).toEqual(
+      [],
+    );
+    server.setSessionId(first);
+    expect((await server.call("GET", "session")).status).toBe(410);
+  });
+});
+
+describe("cleanup", () => {
+  test("deletes everything, including files no session lists", async () => {
+    await upload("a.pdf", makePdf(1));
+    await mkdir(join(server.root, "old-session/files"), { recursive: true });
+    await writeFile(join(server.root, "old-session/files/left"), "12345");
+    const used = await server.call("GET", "storage");
+    expect(await used.json()).toEqual({ bytes: makePdf(1).length + 5 });
+    const after = await server.view(server.call("POST", "cleanup", {}));
+    expect(after).toEqual({ files: [], job: null });
+    expect(await readdir(server.root)).toEqual([]);
+    expect((await upload("b.pdf", makePdf(1))).status).toBe(200);
+  });
+  test("stops a running conversion first", async () => {
+    await restart(endless);
+    const { files } = await server.view(upload("a.pdf", makePdf(1)));
+    const request = { operation: "compress", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const after = await server.view(server.call("POST", "cleanup", {}));
+    expect(after).toEqual({ files: [], job: null });
+    expect(await readdir(server.root)).toEqual([]);
+  });
+});
+
+describe("jobs", () => {
+  test("one at a time, and cancel stops it", async () => {
+    await restart(endless);
+    const { files } = await server.view(upload("a.pdf", makePdf(1)));
+    const request = { operation: "compress", fileId: files[0]?.id };
+    expect((await server.call("POST", "job", request)).status).toBe(200);
+    expect((await server.call("POST", "job", request)).status).toBe(409);
+    const after = await server.view(server.call("DELETE", "job"));
+    expect(after.job?.status).toBe("cancelled");
+    expect(await filesOnDisk()).toBe(1);
+  });
+  test("rejects a malformed request", async () => {
+    const bad = { operation: "combine", fileIds: ["x"], name: "n" };
+    expect((await server.call("POST", "job", bad)).status).toBe(400);
+    expect((await server.call("POST", "job", { operation: "x" })).status).toBe(
+      400,
+    );
+  });
+  test("qpdf combines PDFs in the order given", async () => {
+    await upload("a.pdf", makePdf(1));
+    const { files } = await server.view(upload("b.pdf", makePdf(2)));
+    const fileIds = files.map(({ id }) => id).reverse();
+    const request = { operation: "combine", fileIds, name: "Both" };
+    await server.call("POST", "job", request);
+    const { files: all, job } = await server.finishJob();
+    expect(job).toMatchObject({ status: "succeeded" });
+    const output = all.find(({ origin }) => origin === "output");
+    expect(output?.name).toBe("Both.pdf");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    const path = join(server.root, "check.pdf");
+    await writeFile(path, Buffer.from(await response.arrayBuffer()));
+    const { stdout } = await run("qpdf", ["--show-npages", path]);
+    expect(stdout.trim()).toBe("3");
+  });
+  test("Ghostscript output is kept only when it is smaller", async () => {
+    const { files } = await server.view(upload("a.pdf", makePdf(1)));
+    const request = { operation: "compress", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after, job } = await server.finishJob();
+    expect(job).toMatchObject({ status: "succeeded" });
+    expect(job?.message).toContain("smaller");
+    expect(after).toHaveLength(1);
+  });
+  test("a damaged PDF fails with a message and leaves no work files", async () => {
+    await upload("a.pdf", Buffer.from("%PDF-1.4 broken"));
+    const { files } = await server.view(upload("b.pdf", makePdf(1)));
+    const fileIds = files.map(({ id }) => id);
+    await server.call("POST", "job", {
+      operation: "combine",
+      fileIds,
+      name: "n",
+    });
+    const { job } = await server.finishJob();
+    expect(job?.status).toBe("failed");
+    expect(await filesOnDisk()).toBe(2);
+  });
+});

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "description": "Synchronous data I/O ports (C-51): the one list. The lint configuration builds its overrides from it.",
+  "ports": [
+    {
+      "port": "SessionKey",
+      "files": ["client/src/session/session-key.ts"],
+      "reason": "no-async-form: sessionStorage is synchronous; it holds one short identifier"
+    }
+  ]
+}
