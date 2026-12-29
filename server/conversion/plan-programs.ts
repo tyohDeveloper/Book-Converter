@@ -14,8 +14,8 @@ export function planPrograms(
   switch (request.operation) {
     case "docx-to-html":
       return planDocxPrograms(inputPaths, outputPath);
-    case "html-to-epub": {
-      const title = firstName.replace(/\.x?html?$/i, "");
+    case "make-epub": {
+      const title = firstName.replace(/\.(?:x?html?|pdf|docx)$/i, "");
       return planEpubPrograms(request, title, inputPaths, outputPath);
     }
     case "compress":

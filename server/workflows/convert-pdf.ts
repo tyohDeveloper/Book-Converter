@@ -2,15 +2,12 @@ import type { JobRequest } from "../../shared/job-request-schema.ts";
 import type { Result } from "../../shared/result.ts";
 import { kindOutput } from "../conversion/file-name/kind-output.ts";
 import { nameOutput } from "../conversion/file-name/name-output.ts";
-import { planPrograms } from "../conversion/plan-programs.ts";
 import type { StoredFile } from "../session/session-state.ts";
 import { describeOutput } from "./describe-output.ts";
 import type { Blobs, Draft } from "./ports.ts";
-import { readSmallerDraft } from "./read-smaller-draft.ts";
+import { runStep, type Step } from "./run-step.ts";
 import { storeDraft } from "./store-draft.ts";
 import type { Workspace } from "./workspace.ts";
-import { writeDocxHtml } from "./write-docx-html.ts";
-import { writeHtml } from "./write-html.ts";
 
 export type PdfJob = Readonly<{
   sessionId: string;
@@ -56,39 +53,46 @@ async function lendInputs(
   return lent.find((outcome) => !outcome.ok) ?? { ok: true, value: paths };
 }
 
-function readOutput(
+/** Turns a PDF or Word file into the page that its EPUB is made from. */
+async function writePage(
   workspace: Workspace,
   { request, inputs }: PdfJob,
-  path: string,
-): Promise<Result<Draft>> {
-  const name = inputs[0]?.name ?? "";
-  if (request.operation === "pdf-to-html")
-    return writeHtml(workspace, name, path);
-  if (request.operation === "docx-to-html")
-    return writeDocxHtml(workspace, name, path);
-  if (request.operation === "compress")
-    return readSmallerDraft(workspace.blobs, path);
-  return workspace.blobs.readDraft(path);
+  step: Step,
+): Promise<Result<Step>> {
+  const kind = inputs[0]?.kind;
+  const fileId = inputs[0]?.id ?? "";
+  if (request.operation !== "make-epub" || !(kind === "pdf" || kind === "docx"))
+    return { ok: true, value: step };
+  const operation = `${kind}-to-html` as const;
+  const page = await runStep(
+    workspace,
+    { operation, fileId },
+    { ...step, outputPath: `${step.directory}/page.html` },
+  );
+  return page.ok
+    ? { ok: true, value: { ...step, inputPaths: [page.value.path] } }
+    : page;
 }
 
-/** Runs a job's program and stores its output. Returns a message to show. */
+/** Runs a job's programs and stores its output. Returns a message to show. */
 export async function convertPdf(
   workspace: Workspace,
   job: PdfJob,
   directory: string,
   signal: AbortSignal,
 ): Promise<Result<string>> {
-  const { blobs, programs } = workspace;
   const { request } = job;
-  // The extension matters: pandoc takes the output format from it.
-  const path = `${directory}/output.${kindOutput(request.operation)}`;
-  const name = job.inputs[0]?.name;
-  const inputs = await lendInputs(blobs, job, directory);
+  const inputs = await lendInputs(workspace.blobs, job, directory);
   if (!inputs.ok) return inputs;
-  for (const plan of planPrograms(request, inputs.value, path, name)) {
-    const run = await programs.run(plan, directory, signal);
-    if (!run.ok) return run;
-  }
-  const draft = await readOutput(workspace, job, path);
+  const step = await writePage(workspace, job, {
+    name: job.inputs[0]?.name ?? "",
+    inputPaths: inputs.value,
+    // The extension matters: pandoc takes the output format from it.
+    outputPath: `${directory}/output.${kindOutput(request.operation)}`,
+    directory,
+    signal,
+  });
+  if (!step.ok) return step;
+  const draft = await runStep(workspace, request, step.value);
   return draft.ok ? storeOutput(workspace, job, draft.value) : draft;
 }

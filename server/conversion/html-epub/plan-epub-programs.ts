@@ -1,7 +1,7 @@
 import type { JobRequest } from "../../../shared/job-request-schema.ts";
 import type { ProgramPlan } from "../pdf/plan-pdf-program.ts";
 
-type Request = Extract<JobRequest, { operation: "html-to-epub" }>;
+type Request = Extract<JobRequest, { operation: "make-epub" }>;
 
 // Pandoc's sandbox cannot write EPUB with Ubuntu's package, so the preparing
 // program removes every address that pandoc would read from.

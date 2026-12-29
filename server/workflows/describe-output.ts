@@ -16,7 +16,7 @@ export async function describeOutput(
 ): Promise<string> {
   if (operation === "compress")
     return describeShrinking(name, inputBytes, bytes);
-  if (operation !== "html-to-epub") return `Created ${name}.`;
+  if (operation !== "make-epub") return `Created ${name}.`;
   const report = await blobs.readJson(`${path}.json`);
   const parsed = reportSchema.safeParse(report.ok ? report.value : null);
   const missing = parsed.data?.missingPictures ?? 0;
