@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "status": "adopted",
+  "applicationRepository": "tyohDeveloper/Book-Converter",
+  "policyVersion": "1.9.4.0",
+  "sourceRepository": "https://github.com/tyohDeveloper/engineering-standards",
+  "sourceTag": "standards-1.9.4.0",
+  "sourceCommit": "4551ba0572b6352ade2990336cb868515ced10fd",
+  "approvedBy": "David Hoyt",
+  "adoptedOn": "2026-12-29",
+  "roleMappingDocument": "docs/ARCHITECTURE.md",
+  "standardsDocument": "docs/CODING-STANDARDS.md",
+  "exceptionsDocument": "docs/EXCEPTIONS.md",
+  "applicationCommit": "cc02d1f0833cd2d34db28ce414c60968aa3cb814",
+  "applicationPullRequest": "https://github.com/tyohDeveloper/Book-Converter/pull/4",
+  "profile": {
+    "state": "session",
+    "packaging": "hosted-web",
+    "store": "blob-only",
+    "identity": "none",
+    "network": "required",
+    "compute": "interactive",
+    "localization": {
+      "scope": "none",
+      "mode": "dynamic"
+    },
+    "ports": [
+      {
+        "name": "Blobs",
+        "implementation": "filesystem",
+        "reason": "Files are temporary and belong to one server process"
+      },
+      {
+        "name": "Files",
+        "implementation": "default"
+      },
+      {
+        "name": "Jobs",
+        "implementation": "in-process",
+        "reason": "One conversion runs at a time and a restart discards it"
+      }
+    ]
+  },
+  "memoryUnsafe": [
+    {
+      "name": "qpdf",
+      "kind": "library",
+      "language": "cpp",
+      "boundary": "server/platform/start-program.ts",
+      "source": "Ubuntu 26.04 package qpdf 12.3.2-1; apt verifies the archive signature and package hash",
+      "isolation": "out-of-process",
+      "reviewPaths": [
+        "server/platform/start-program.ts",
+        "server/conversion/pdf/plan-pdf-program.ts"
+      ]
+    },
+    {
+      "name": "Ghostscript",
+      "kind": "library",
+      "language": "c",
+      "boundary": "server/platform/start-program.ts",
+      "source": "Ubuntu 26.04 package ghostscript 10.06.0~dfsg-3ubuntu1.2; apt verifies the archive signature and package hash",
+      "isolation": "out-of-process",
+      "reviewPaths": [
+        "server/platform/start-program.ts",
+        "server/conversion/pdf/plan-pdf-program.ts"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "language": "typescript",
+      "class": "application"
+    }
+  ],
+  "checks": [
+    {
+      "requirement": "C-19 build gating",
+      "command": "npm run verify",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-1, C-2 roles and import direction",
+      "command": "npm run check:lint",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-3, C-51 pure modules and asynchronous I/O",
+      "command": "npm run check:lint",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-6, C-11, C-12, C-13 module and function limits",
+      "command": "npm run check:lint",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-9, C-17 types",
+      "command": "npm run check:types",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-14 data files",
+      "command": "npm test",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-10, C-22, C-23 behavior and coverage",
+      "command": "npm test",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-18, AX-3, AX-7 identifiers, keyboard and accessibility",
+      "command": "npm run test:browser",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-20 dead code",
+      "command": "npm run check:dead-code",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-21 size budget",
+      "command": "npm run check:size",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-26 licenses",
+      "command": "npm run check:licenses",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-27 exception expiry",
+      "command": "npm run check:exceptions",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-31 no secrets",
+      "command": "npm run check:secrets",
+      "enforcement": "automated"
+    },
+    {
+      "requirement": "C-4, C-5, C-7, C-8, C-15, C-24, C-25, C-28, C-52",
+      "command": null,
+      "enforcement": "manual-review"
+    },
+    {
+      "requirement": "MU-3, MU-7, MU-15, MU-16 outside programs",
+      "command": null,
+      "enforcement": "manual-review"
+    },
+    {
+      "requirement": "AX-8 screen-reader pass before the first release",
+      "command": null,
+      "enforcement": "manual-review"
+    }
+  ]
+}
