@@ -1,0 +1,29 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # C-19e: pinned image; review when GitHub announces its deprecation.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install --yes qpdf ghostscript
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - name: Validate the standards adoption record
+        run: |
+          git clone --quiet --branch standards-1.9.4.0 https://github.com/tyohDeveloper/engineering-standards.git "$RUNNER_TEMP/standards"
+          node "$RUNNER_TEMP/standards/tools/validate.mjs" --adoption STANDARDS-ADOPTION.json
