@@ -20,4 +20,4 @@ port conversions as docs/PORTING.md describes.
 ## Consequences
 
 The rewrite lacks most conversions until porting ends. The previous version remains
-in the history as the reference.
+in the history as a record of its features, not of correct results.

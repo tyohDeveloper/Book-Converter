@@ -1,26 +1,43 @@
 # Porting
 
-The previous version is commit `0f06c05`. It is the reference for behavior.
+The previous version is commit `0f06c05`. It shows which features exist and what
+their options are. Its output is often poor, so it is not a reference for results.
 
-For each conversion: record its output for sample files, port it, compare, and
-explain every difference in the pull request. Samples must be free to publish.
+For each conversion:
 
-| Feature                                                         | State                                                   |
-| --------------------------------------------------------------- | ------------------------------------------------------- |
-| Combine PDFs, compress PDF                                      | Done; output not yet compared with the previous version |
-| PDF to HTML                                                     | To do                                                   |
-| HTML to EPUB                                                    | To do                                                   |
-| DOCX to HTML                                                    | To do                                                   |
-| EPUB to HTML                                                    | To do                                                   |
-| HTML to DOCX                                                    | To do                                                   |
-| HTML to PDF                                                     | To do; load the page without network access             |
-| Split EPUB, split HTML                                          | To do                                                   |
-| Clean HTML, bundle HTML, paste HTML                             | To do                                                   |
-| Edit elements                                                   | To do                                                   |
-| Edit styles: presets, fonts, merging CSS, several files at once | To do                                                   |
-| View raw content, structure and outline, PDF debugger           | To do                                                   |
-| Download several files at once                                  | To do                                                   |
+1. Choose public-domain books that contain what the conversion must handle, and
+   record each one's source.
+2. Write down what correct output is before writing the code.
+3. Test that, using small files made for the purpose and the books.
+4. Look at the result as a reader would see it.
 
-The previous version has 20 failing tests. Trace the four assertion failures (two in
-`extractChaptersFromHtml`, two in `renderer.test.ts`) before porting those parts;
-they may be real defects.
+Correct output, for every conversion that applies:
+
+- All the text is there, once, in reading order.
+- Headings, paragraphs, lists, tables, notes, links and emphasis keep their meaning.
+- Page headers, footers and page numbers do not end up in the text.
+- Words split across lines are joined, and paragraphs split across pages are whole.
+- Images are present, in place, and keep their descriptions.
+- Files are valid: EPUB passes EPUBCheck, HTML passes a validator, and PDF opens in
+  qpdf without warnings.
+
+The previous version's output is worth a look only to find mistakes to avoid.
+
+| Feature                                                         | State                                       |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| Combine PDFs, compress PDF                                      | Done; not yet tried on real books           |
+| PDF to HTML                                                     | To do                                       |
+| HTML to EPUB                                                    | To do                                       |
+| DOCX to HTML                                                    | To do                                       |
+| EPUB to HTML                                                    | To do                                       |
+| HTML to DOCX                                                    | To do                                       |
+| HTML to PDF                                                     | To do; load the page without network access |
+| Split EPUB, split HTML                                          | To do                                       |
+| Clean HTML, bundle HTML, paste HTML                             | To do                                       |
+| Edit elements                                                   | To do                                       |
+| Edit styles: presets, fonts, merging CSS, several files at once | To do                                       |
+| View raw content, structure and outline, PDF debugger           | To do                                       |
+| Download several files at once                                  | To do                                       |
+
+The previous version has 20 failing tests. Its tests are not carried over; read them
+only for cases worth covering.
