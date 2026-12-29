@@ -27,16 +27,19 @@ function listPandocArgs(outputPath: string, cover?: string): readonly string[] {
   ];
 }
 
-/** Plans the cleaning of a page and the writing of an EPUB from it. */
+/** Plans the cleaning of pages and the writing of one EPUB from them. */
 export function planEpubPrograms(
-  { title, author, language }: Request,
-  fileName: string,
-  [page = "", cover]: readonly string[],
+  { title, author, language, fileIds }: Request,
+  names: readonly string[],
+  inputPaths: readonly string[],
   outputPath: string,
 ): readonly ProgramPlan[] {
   const details = JSON.stringify({ title, author, language });
-  const args = [page, outputPath, fileName, details];
-  const pandoc = listPandocArgs(outputPath, cover);
+  const pages = inputPaths.slice(0, fileIds.length);
+  const files = pages.flatMap((path, index) => [path, names[index] ?? ""]);
+  // The cover, if there is one, is the last input.
+  const pandoc = listPandocArgs(outputPath, inputPaths[fileIds.length]);
+  const args = [outputPath, details, ...files];
   return [
     { program: "prepare-html", args, successCodes: [0] },
     { program: "pandoc", args: pandoc, successCodes: [0] },

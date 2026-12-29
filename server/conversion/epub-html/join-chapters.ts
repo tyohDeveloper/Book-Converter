@@ -1,26 +1,15 @@
-import { serialize, type DefaultTreeAdapterTypes as Tree } from "parse5";
+import type { DefaultTreeAdapterTypes as Tree } from "parse5";
 import { cleanNodes } from "../html-epub/clean-nodes.ts";
 import { listElements } from "../html-epub/list-elements.ts";
-import { escapeHtml } from "../pdf-html/escape-html.ts";
 import { moveNodes } from "./move-nodes.ts";
 import { nameTargets } from "./name-targets.ts";
 import type { Chapter } from "./read-chapter.ts";
+import { renderSection } from "./render-section.ts";
 
 type Joined = Readonly<{ html: string; missingPictures: number }>;
 
 const countPictures = (nodes: readonly Tree.ChildNode[]) =>
   listElements(nodes).filter(({ tagName }) => tagName === "img").length;
-
-function renderSection(
-  { sectionId, language }: Chapter,
-  nodes: Tree.ChildNode[],
-  bookLanguage: string,
-): string {
-  const root = { nodeName: "#document-fragment", childNodes: nodes } as const;
-  const isOther = language !== "" && language !== bookLanguage;
-  const lang = isOther ? ` lang="${escapeHtml(language)}"` : "";
-  return `<section id="${sectionId}"${lang}>\n${serialize(root).trim()}\n</section>`;
-}
 
 /** Puts the text files of a book into one page, each in a section. */
 export function joinChapters(

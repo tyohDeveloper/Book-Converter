@@ -10,16 +10,15 @@ export function planPrograms(
   request: JobRequest,
   inputPaths: readonly string[],
   outputPath: string,
-  firstName = "",
+  names: readonly string[] = [],
 ): readonly ProgramPlan[] {
-  const title = firstName.replace(/\.(?:epub|x?html?)$/i, "");
   switch (request.operation) {
     case "docx-to-html":
       return planDocxPrograms(inputPaths, outputPath);
     case "epub-to-html":
-      return [planEpubReader(inputPaths, outputPath, title)];
+      return [planEpubReader(inputPaths, outputPath, names[0])];
     case "make-epub":
-      return planEpubPrograms(request, title, inputPaths, outputPath);
+      return planEpubPrograms(request, names, inputPaths, outputPath);
     case "compress":
       return planShrinkPrograms(inputPaths, outputPath);
     default:

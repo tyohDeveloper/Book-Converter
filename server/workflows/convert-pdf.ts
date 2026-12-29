@@ -64,7 +64,7 @@ export async function convertPdf(
   const inputs = await lendInputs(workspace.blobs, job, directory);
   if (!inputs.ok) return inputs;
   const step = {
-    name: job.inputs[0]?.name ?? "",
+    names: job.inputs.map(({ name }) => name),
     inputPaths: inputs.value,
     // The extension matters: pandoc takes the output format from it.
     outputPath: `${directory}/output.${kindOutput(request.operation)}`,

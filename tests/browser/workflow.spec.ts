@@ -168,6 +168,26 @@ test("turns an EPUB into HTML", async ({ page }) => {
   await cleanUp(page);
 });
 
+test("makes one EPUB from HTML files in the order selected", async ({
+  page,
+}) => {
+  await open(page);
+  const upload = page.getByTestId("input-files-upload");
+  for (const name of ["B.html", "A.html"]) {
+    const buffer = Buffer.from(`<h1>${name}</h1>`);
+    await upload.setInputFiles({ name, mimeType: "text/html", buffer });
+    await page.getByRole("checkbox", { name }).check();
+  }
+  const order = page.getByTestId("display-epub-order").getByRole("listitem");
+  await expect(order).toHaveText(["B.html", "A.html"]);
+  await expectAccessible(page);
+  await page.getByTestId("button-epub-make").click();
+  await expect(page.getByTestId("display-job-status")).toContainText(
+    "Created B.epub",
+  );
+  await cleanUp(page);
+});
+
 test("a second window is told, and can take over", async ({
   page,
   browser,

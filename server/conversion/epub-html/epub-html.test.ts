@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { closeEmptyTags } from "../html-epub/close-empty-tags.ts";
 import { isProtected } from "./is-protected.ts";
 import { joinChapters } from "./join-chapters.ts";
 import { readChapter } from "./read-chapter.ts";
@@ -9,7 +10,7 @@ const join = (...bodies: readonly string[]) =>
   joinChapters(
     bodies.map((body, index) =>
       readChapter(
-        `<html><body>${body}</body></html>`,
+        closeEmptyTags(`<html><body>${body}</body></html>`),
         `text/${String(index + 1)}.xhtml`,
         index,
       ),

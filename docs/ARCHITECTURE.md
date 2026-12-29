@@ -122,7 +122,9 @@ A copy-protected book is recognized and refused.
 ## HTML to EPUB
 
 This is the only way EPUBs are made: every other format is converted to HTML first, so
-that the page can be checked and corrected. A selected JPEG or PNG becomes the cover.
+that the page can be checked and corrected. Several pages become one book, in the
+order selected, and links between them by file name keep working. A selected JPEG or
+PNG becomes the cover.
 
 1. `server/prepare-html.ts` reads the page as a browser would and removes scripts,
    forms, dead links and every address that would load something: only pictures

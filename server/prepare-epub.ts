@@ -11,6 +11,7 @@ import { isProtected } from "./conversion/epub-html/is-protected.ts";
 import { joinChapters } from "./conversion/epub-html/join-chapters.ts";
 import { readChapter } from "./conversion/epub-html/read-chapter.ts";
 import { readPackage } from "./conversion/epub-html/read-package.ts";
+import { closeEmptyTags } from "./conversion/html-epub/close-empty-tags.ts";
 import { renderPage } from "./conversion/pdf-html/render-page.ts";
 
 /** Unpacked, all used parts together. The upload limit is 100 MB, packed. */
@@ -53,7 +54,8 @@ if (isProtected(encryption, book.spine)) {
   const chapters = book.spine.flatMap((path, index) => {
     const content = parts[path];
     if (!content) return [];
-    return [readChapter(decodePage(Buffer.from(content)), path, index)];
+    const page = closeEmptyTags(decodePage(Buffer.from(content)));
+    return [readChapter(page, path, index)];
   });
   if (chapters.length === 0) throw new Error("The file names no text.");
   const { html, missingPictures } = joinChapters(

@@ -33,10 +33,10 @@ function listWanted(
   const wanted = chooseWanted(request.operation);
   if (request.operation === "combine")
     return request.fileIds.map((id) => [id, wanted]);
-  const first = [request.fileId, wanted] as const;
-  return request.operation === "make-epub" && request.coverId !== null
-    ? [first, [request.coverId, cover]]
-    : [first];
+  if (request.operation !== "make-epub") return [[request.fileId, wanted]];
+  const pages = request.fileIds.map((id) => [id, wanted] as const);
+  const { coverId } = request;
+  return coverId === null ? pages : [...pages, [coverId, cover]];
 }
 
 /** Finds the files a job reads, in the order the request gives them. */

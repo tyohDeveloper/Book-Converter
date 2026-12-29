@@ -1,5 +1,4 @@
 import { parse, type DefaultTreeAdapterTypes as Tree } from "parse5";
-import { closeEmptyTags } from "../html-epub/close-empty-tags.ts";
 import { listElements } from "../html-epub/list-elements.ts";
 import { readAttribute } from "./read-attribute.ts";
 
@@ -27,9 +26,7 @@ export function readChapter(
   path: string,
   index: number,
 ): Chapter {
-  const elements = listElements(
-    parse(dropPrefixes(closeEmptyTags(page))).childNodes,
-  );
+  const elements = listElements(parse(dropPrefixes(page)).childNodes);
   const html = elements.find(({ tagName }) => tagName === "html");
   const body = elements.find(({ tagName }) => tagName === "body");
   return {

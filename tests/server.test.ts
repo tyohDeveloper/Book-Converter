@@ -431,7 +431,7 @@ describe("EPUBs", () => {
   const convert = async (name: string, page: string | Buffer, details = {}) => {
     const { files } = await server.view(upload(name, Buffer.from(page)));
     const blank = { title: "", author: "", language: "", coverId: null };
-    const request = { operation: "make-epub", fileId: files[0]?.id };
+    const request = { operation: "make-epub", fileIds: [files[0]?.id] };
     await server.call("POST", "job", { ...request, ...blank, ...details });
     const { files: after, job } = await server.finishJob();
     const output = after.find(({ origin }) => origin === "output");
@@ -486,7 +486,7 @@ describe("EPUBs", () => {
       upload("Book.html", Buffer.from("<p>Text</p>")),
     );
     const details = { title: "", author: "", language: "", coverId };
-    const request = { operation: "make-epub", fileId: both[1]?.id };
+    const request = { operation: "make-epub", fileIds: [both[1]?.id] };
     await server.call("POST", "job", { ...request, ...details });
     const { files: after, job } = await server.finishJob();
     expect(job?.message).toContain("Created Book.epub");
@@ -505,9 +505,31 @@ describe("EPUBs", () => {
     expect(job?.message).toContain("1 picture was left out");
     expect(names.filter((name) => name.includes("media"))).toEqual([]);
   });
+  test("can be made from several pages, with links between them", async () => {
+    const pages = [
+      '<h1>One</h1><p id="a"><a href="two.html#a">Next</a></p>',
+      '<title>Second</title><p id="a">No heading</p>',
+    ];
+    await server.view(upload("one.html", Buffer.from(pages[0] ?? "")));
+    const { files } = await server.view(
+      upload("two.html", Buffer.from(pages[1] ?? "")),
+    );
+    const fileIds = files.map(({ id }) => id);
+    const details = { title: "Both", author: "", language: "", coverId: null };
+    const request = { operation: "make-epub", fileIds, ...details };
+    await server.call("POST", "job", request);
+    const { files: after, job } = await server.finishJob();
+    expect(job?.message).toContain("Created one.epub with title “Both”");
+    const response = await server.call("GET", `files/${after[2]?.id ?? ""}`);
+    const parts = unzipSync(new Uint8Array(await response.arrayBuffer()));
+    const read = (name: string) =>
+      strFromU8(parts[`EPUB/text/${name}.xhtml`] ?? Buffer.of());
+    expect(read("ch001")).toContain('href="ch002.xhtml#converted-part-2-a"');
+    expect(read("ch002")).toMatch(/Second<[^]*id="converted-part-2-a"/);
+  });
   test("need an HTML file and a possible language", async () => {
     const { files } = await server.view(upload("a.pdf", makePdf(1)));
-    const request = { operation: "make-epub", fileId: files[0]?.id };
+    const request = { operation: "make-epub", fileIds: [files[0]?.id] };
     const details = { title: "", author: "", language: "", coverId: null };
     const refused = await server.call("POST", "job", {
       ...request,

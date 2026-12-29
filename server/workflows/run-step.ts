@@ -9,8 +9,8 @@ import { writeDocxHtml } from "./write-docx-html.ts";
 import { writeHtml } from "./write-html.ts";
 
 export type Step = Readonly<{
-  /** What the user calls the first input. */
-  name: string;
+  /** What the user calls the inputs. */
+  names: readonly string[];
   inputPaths: readonly string[];
   outputPath: string;
   directory: string;
@@ -20,7 +20,7 @@ export type Step = Readonly<{
 function readOutput(
   workspace: Workspace,
   operation: JobRequest["operation"],
-  { name, outputPath }: Step,
+  { names: [name = ""], outputPath }: Step,
 ): Promise<Result<Draft>> {
   if (operation === "pdf-to-html")
     return writeHtml(workspace, name, outputPath);
@@ -39,8 +39,8 @@ export async function runStep(
   request: JobRequest,
   step: Step,
 ): Promise<Result<Draft>> {
-  const { name, inputPaths, outputPath, directory, signal } = step;
-  for (const plan of planPrograms(request, inputPaths, outputPath, name)) {
+  const { names, inputPaths, outputPath, directory, signal } = step;
+  for (const plan of planPrograms(request, inputPaths, outputPath, names)) {
     const run = await workspace.programs.run(plan, directory, signal);
     if (!run.ok) return run;
   }
