@@ -34,5 +34,5 @@ const defaults = {
 await writeFile(`${output}.html`, book.html);
 // JSON is YAML too.
 await writeFile(`${output}.yaml`, JSON.stringify(defaults));
-const report = { missingPictures: book.missingPictures };
+const report = { missingPictures: book.missingPictures, title, author };
 await writeFile(`${output}.json`, JSON.stringify(report));

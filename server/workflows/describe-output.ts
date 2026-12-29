@@ -5,7 +5,24 @@ import type { Blobs } from "./ports.ts";
 
 type Output = Readonly<{ name: string; bytes: number; path: string }>;
 
-const reportSchema = z.object({ missingPictures: z.int().nonnegative() });
+const reportSchema = z.object({
+  missingPictures: z.int().nonnegative(),
+  title: z.string(),
+  author: z.string(),
+});
+
+type Report = z.infer<typeof reportSchema>;
+
+/** The title and author may come from the file, so the user should see them. */
+function describeEpub(name: string, report: Report): string {
+  const { missingPictures: missing, title, author } = report;
+  const by = author === "" ? "no author" : `author “${author}”`;
+  const created = `Created ${name} with title “${title}” and ${by}.`;
+  if (missing === 0) return created;
+  const pictures =
+    missing === 1 ? "1 picture was" : `${String(missing)} pictures were`;
+  return `${created} ${pictures} left out: not inside the HTML file, or in a format EPUB does not allow.`;
+}
 
 /** Says what a job made, and what it had to leave out. */
 export async function describeOutput(
@@ -19,9 +36,5 @@ export async function describeOutput(
   if (operation !== "make-epub") return `Created ${name}.`;
   const report = await blobs.readJson(`${path}.json`);
   const parsed = reportSchema.safeParse(report.ok ? report.value : null);
-  const missing = parsed.data?.missingPictures ?? 0;
-  if (missing === 0) return `Created ${name}.`;
-  const pictures =
-    missing === 1 ? "1 picture was" : `${String(missing)} pictures were`;
-  return `Created ${name}. ${pictures} left out: not inside the HTML file, or in a format EPUB does not allow.`;
+  return parsed.success ? describeEpub(name, parsed.data) : `Created ${name}.`;
 }

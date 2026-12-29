@@ -27,8 +27,9 @@ export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
       <p className="muted" id="epub-hint" data-testid="text-epub-hint">
         Select one Word, PDF or HTML file above, and a JPEG or PNG picture too
         if you want a cover. To check or correct the text first, convert it to
-        HTML and select that. A blank title or language comes from the file. The
-        language is en, for English, if the file does not say.
+        HTML and select that. Anything left blank comes from the file; the
+        author in a Word file may be the person who typed it. The language is
+        en, for English, if the file does not say.
       </p>
       <div className="row">
         {fields.map(({ name, label, maxLength }) => (

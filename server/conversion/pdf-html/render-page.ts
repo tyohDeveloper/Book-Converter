@@ -13,19 +13,33 @@ img { max-width: 100%; height: auto; }
 .note { font-size: 0.875em; }
 `;
 
+type Options = Readonly<{
+  /** Rules after the usual ones. */
+  style?: string;
+  author?: string;
+  language?: string;
+}>;
+
+const writeAuthor = (author: string) =>
+  author &&
+  `<meta name="author" content="${escapeHtml(author)}">
+`;
+const writeLanguage = (language: string) =>
+  language && ` lang="${escapeHtml(language)}"`;
+
 /** Wraps converted content in a complete page that needs no other file. */
 export function renderPage(
   title: string,
   content: string,
-  extraStyle = "",
+  { style: extraStyle = "", author = "", language = "" }: Options = {},
 ): string {
   // bug: page-language
   return `<!doctype html>
-<html>
+<html${writeLanguage(language)}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
+${writeAuthor(author)}<title>${escapeHtml(title)}</title>
 <style>${style}${extraStyle}</style>
 </head>
 <body>
