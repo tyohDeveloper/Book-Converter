@@ -23,8 +23,10 @@ export async function writeHtml(
   if (!report.ok) return report;
   const document = pdfDocumentSchema.safeParse(report.value);
   if (!document.success) return fail(unreadable);
+  const { pages } = document.data;
+  const hasText = pages.some(({ blocks }) => blocks.some(({ text }) => text));
+  if (!hasText) return fail(noText);
   const content = renderBlocks(document.data);
-  if (content === "") return fail(noText);
   const page = renderPage(pdfName.replace(/\.pdf$/i, ""), content);
   const path = `${readerPath}.html`;
   const source = Readable.from([Buffer.from(page)]);

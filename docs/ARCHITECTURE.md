@@ -69,7 +69,8 @@ qpdf and Ghostscript further on every platform; the container work will add that
 
 ## PDF to HTML
 
-1. The reader reports each page's blocks in reading order as JSON.
+1. The reader reports each page's blocks in reading order as JSON. It draws pictures
+   and diagrams from the page as PNG and puts them in the same file.
 2. `server/conversion/pdf-html` drops running headers and page numbers, joins the
    parts of paragraphs, separates paragraphs the reader left together, and writes HTML.
 

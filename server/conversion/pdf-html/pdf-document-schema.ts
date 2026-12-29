@@ -35,6 +35,14 @@ const blockSchema = z.object({
       length: z.int().nonnegative(),
     }),
   ),
+  /** What an image or figure looks like; the size is in points. */
+  picture: z
+    .object({
+      png: z.base64(),
+      width: z.number().positive(),
+      height: z.number().positive(),
+    })
+    .optional(),
   styles: z.array(styleSchema).default([]),
   continuesFromPrev: z.string().optional(),
   continuesOnNext: z.string().optional(),

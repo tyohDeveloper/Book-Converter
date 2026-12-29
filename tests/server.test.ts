@@ -201,6 +201,24 @@ describe("jobs", () => {
     expect(html.match(/<p>/g)).toHaveLength(1);
     expect(html).toContain("and so it went on to the end.</p>");
   });
+  test("a picture in a PDF is part of the HTML page", async () => {
+    // One black pixel, stretched to 90 by 60 points.
+    const drawing =
+      "q 90 0 0 60 100 200 cm BI /W 1 /H 1 /CS /G /BPC 8 /F /AHx ID 00> EI Q";
+    const text = [{ text: "A short book.", x: 40, y: 440 }];
+    const pdf = makeTextPdf([text], drawing);
+    const { files } = await server.view(upload("Book.pdf", pdf));
+    const request = { operation: "pdf-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after } = await server.finishJob();
+    const output = after.find(({ origin }) => origin === "output");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    const html = await response.text();
+    // The picture and 2 points around it, at 96 pixels to 72 points.
+    expect(html).toMatch(
+      /<img src="data:image\/png;base64,iVBOR[^"]+" width="125" height="85"/,
+    );
+  });
   test("a PDF without text says so", async () => {
     const { files } = await server.view(upload("scan.pdf", makePdf(1)));
     const request = { operation: "pdf-to-html", fileId: files[0]?.id };

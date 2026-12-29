@@ -5,16 +5,16 @@ import { measureFullLine } from "./measure-full-line.ts";
 import type { PdfBlock, PdfDocument } from "./pdf-document-schema.ts";
 import { planHeadings } from "./plan-headings.ts";
 import { renderInline } from "./render-inline.ts";
+import { renderPicture } from "./render-picture.ts";
 import { splitBlock } from "./split-block.ts";
 
-/** Running headers and the like, and images, which are not converted yet. */
+/** Running headers and the like. */
 const omitted: readonly PdfBlock["kind"][] = [
   "header",
   "footer",
   "page-number",
   "margin",
   "other",
-  "image",
 ];
 
 function renderNote(text: string, link: string | undefined): string {
@@ -24,10 +24,10 @@ function renderNote(text: string, link: string | undefined): string {
 }
 
 function renderBlock(block: PdfBlock, compounds: ReadonlySet<string>): string {
+  if (block.picture) return renderPicture(block.text, block.picture);
   switch (block.kind) {
     case "decoration":
       return "<hr>";
-    case "figure":
     case "table":
     case "formula": {
       const text = renderInline(block, { compounds, keepsLines: true });

@@ -21,8 +21,7 @@ export function PdfTools({ selected, changes, isBusy }: Props) {
       <h2 id="tools-title">PDF tools</h2>
       <p className="muted" data-testid="text-tools-hint">
         Select PDFs above. They are combined in the order you select them.
-        Compressing and converting take one PDF at a time. HTML has the text
-        only: pictures are not converted yet.
+        Compressing and converting take one PDF at a time.
       </p>
       {selected.length > 1 && (
         <ol data-testid="display-tools-order">

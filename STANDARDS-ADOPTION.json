@@ -70,10 +70,14 @@
       "name": "PDFium (through @embedpdf/pdfium)",
       "kind": "library",
       "language": "cpp",
-      "boundary": "server/read-pdf.ts",
+      "boundary": "server/platform/open-pictures.ts",
       "source": "@embedpdf/pdfium 2.15.1, integrity hash in package-lock.json",
       "isolation": "wasm",
-      "reviewPaths": ["server/read-pdf.ts", "server/platform/find-program.ts"]
+      "reviewPaths": [
+        "server/read-pdf.ts",
+        "server/platform/open-pictures.ts",
+        "server/platform/find-program.ts"
+      ]
     }
   ],
   "bindings": [

@@ -2,15 +2,23 @@ type Line = Readonly<{ text: string; x: number; y: number; size?: number }>;
 
 const escape = (text: string) => text.replace(/[\\()]/g, "\\$&");
 
-/** A PDF with lines of text in Times, each placed from the bottom left. */
-export function makeTextPdf(pages: readonly (readonly Line[])[]): Buffer {
-  const streams = pages.map((lines) =>
-    lines
-      .map(({ text, x, y, size = 10 }) => {
-        const place = `1 0 0 1 ${String(x)} ${String(y)} Tm`;
-        return `BT /F ${String(size)} Tf ${place} (${escape(text)}) Tj ET`;
-      })
-      .join("\n"),
+/**
+ * A PDF with lines of text in Times, each placed from the bottom left.
+ * `drawing` holds PDF drawing commands for the first page.
+ */
+export function makeTextPdf(
+  pages: readonly (readonly Line[])[],
+  drawing = "",
+): Buffer {
+  const streams = pages.map(
+    (lines, index) =>
+      (index === 0 ? `${drawing}\n` : "") +
+      lines
+        .map(({ text, x, y, size = 10 }) => {
+          const place = `1 0 0 1 ${String(x)} ${String(y)} Tm`;
+          return `BT /F ${String(size)} Tf ${place} (${escape(text)}) Tj ET`;
+        })
+        .join("\n"),
   );
   const kids = pages.map((_, index) => `${String(index * 2 + 4)} 0 R`);
   const objects = [

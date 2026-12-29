@@ -26,21 +26,21 @@ Correct output, for every conversion that applies:
 
 The previous version's output is worth a look only to find mistakes to avoid.
 
-| Feature                                                         | State                                                                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Combine PDFs, compress PDF                                      | Done; not yet tried on real books                                                      |
-| PDF to HTML                                                     | Text, headings, emphasis and joined paragraphs done; the rest is in the plan (issue 5) |
-| HTML to EPUB                                                    | To do                                                                                  |
-| DOCX to HTML                                                    | To do                                                                                  |
-| EPUB to HTML                                                    | To do                                                                                  |
-| HTML to DOCX                                                    | To do                                                                                  |
-| HTML to PDF                                                     | To do; load the page without network access                                            |
-| Split EPUB, split HTML                                          | To do                                                                                  |
-| Clean HTML, bundle HTML, paste HTML                             | To do                                                                                  |
-| Edit elements                                                   | To do                                                                                  |
-| Edit styles: presets, fonts, merging CSS, several files at once | To do                                                                                  |
-| View raw content, structure and outline, PDF debugger           | To do                                                                                  |
-| Download several files at once                                  | To do                                                                                  |
+| Feature                                                         | State                                                                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Combine PDFs, compress PDF                                      | Done; not yet tried on real books                                                                                  |
+| PDF to HTML                                                     | Text, headings, emphasis, joined paragraphs, linked footnotes and pictures done; the rest is in the plan (issue 5) |
+| HTML to EPUB                                                    | To do                                                                                                              |
+| DOCX to HTML                                                    | To do                                                                                                              |
+| EPUB to HTML                                                    | To do                                                                                                              |
+| HTML to DOCX                                                    | To do                                                                                                              |
+| HTML to PDF                                                     | To do; load the page without network access                                                                        |
+| Split EPUB, split HTML                                          | To do                                                                                                              |
+| Clean HTML, bundle HTML, paste HTML                             | To do                                                                                                              |
+| Edit elements                                                   | To do                                                                                                              |
+| Edit styles: presets, fonts, merging CSS, several files at once | To do                                                                                                              |
+| View raw content, structure and outline, PDF debugger           | To do                                                                                                              |
+| Download several files at once                                  | To do                                                                                                              |
 
 The previous version has 20 failing tests. Its tests are not carried over; read them
 only for cases worth covering.

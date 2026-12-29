@@ -8,6 +8,8 @@ h1, .title-line { text-align: center; }
 h2 { margin-top: 3rem; }
 hr { width: 30%; margin: 2rem auto; }
 pre { overflow-x: auto; }
+figure { margin: 1.5rem 0; text-align: center; }
+img { max-width: 100%; height: auto; }
 .note { font-size: 0.875em; }
 `;
 

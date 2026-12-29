@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { joinLines } from "./join-lines.ts";
+import { mergePictures } from "./merge-pictures.ts";
 import type { PdfBlock } from "./pdf-document-schema.ts";
 import { renderBlocks } from "./render-blocks.ts";
 import { renderPage } from "./render-page.ts";
@@ -23,6 +24,46 @@ const starts = { continuesOnNext: "page" };
 const ends = { continuesFromPrev: "page" };
 const heading = (text: string, level: number) =>
   block(text, { kind: "heading", level });
+
+const picture = { png: "iVBO", width: 72, height: 36 };
+const box = (x: number, width: number) => ({ x, y: 0, width, height: 10 });
+const region = (kind: string, text: string, bbox: ReturnType<typeof box>) => ({
+  kind,
+  text,
+  bbox,
+});
+
+describe("pictures", () => {
+  test("a picture shows at its size, described by its text", () => {
+    const html = render([block('x\n"1"', { kind: "figure", picture })]);
+    expect(html).toBe(
+      '<figure><img src="data:image/png;base64,iVBO" width="96" height="48" alt="Picture with the text: x &quot;1&quot;"></figure>',
+    );
+    expect(render([block("", { kind: "image", picture })])).toContain(
+      'alt="Picture without a description"',
+    );
+  });
+  test("a picture does not interrupt a paragraph", () => {
+    const html = render(
+      [block("It went", starts)],
+      [block("", { kind: "image", picture }), block("on.", ends)],
+    );
+    expect(html).toMatch(/^<p>It went on.<\/p>\n<figure>/);
+  });
+  test("reports of one picture become one, and neighbours stay apart", () => {
+    const merged = mergePictures([
+      region("figure", "x", box(0, 100)),
+      region("body", "Text.", box(0, 100)),
+      region("figure", "y", box(2, 100)),
+      region("image", "", box(101, 100)),
+    ]);
+    expect(merged).toEqual([
+      region("figure", "x\ny", box(0, 102)),
+      region("body", "Text.", box(0, 100)),
+      region("image", "", box(101, 100)),
+    ]);
+  });
+});
 
 describe("page breaks", () => {
   test("a paragraph over a page break is one paragraph", () => {
