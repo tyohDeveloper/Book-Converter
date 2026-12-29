@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { evenRows } from "./even-rows.ts";
 import { exposeText } from "./expose-text.ts";
 import { hasContent } from "./has-content.ts";
 import { removeUnsafeLinks } from "./remove-unsafe-links.ts";
@@ -85,4 +86,49 @@ test("changes strict names in attributes only", () => {
   expect(useTransitionalNames(`<a x="${strict}">${strict}</a>`)).toBe(
     `<a x="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${strict}</a>`,
   );
+});
+
+const cell = (text: string, properties = "") =>
+  `<w:tc><w:tcPr>${properties}</w:tcPr><w:p>${text}</w:p></w:tc>`;
+const row = (cells: string, properties = "") =>
+  `<w:tr>${properties}${cells}</w:tr>`;
+const table = (columns: number, rows: string) =>
+  `<w:tbl><w:tblGrid>${'<w:gridCol w:w="1000"/>'.repeat(columns)}</w:tblGrid>${rows}</w:tbl>`;
+/** Shows each row as its cells' texts, with a bar after each. */
+const outline = (xml: string) =>
+  xml
+    .replace(/<\/w:tc>/g, "|")
+    .replace(/<\/w:tr>/g, "/")
+    .replace(/<[^>]*>/g, "");
+const span = '<w:gridSpan w:val="2"/>';
+
+test.each([
+  ["short first row", row(cell("a")) + row(cell("1") + cell("2")), "a||/1|2|/"],
+  [
+    "gap before a row",
+    row(cell("a"), '<w:gridBefore w:val="1"/>') + row(cell("1") + cell("2")),
+    "|a|/1|2|/",
+  ],
+  [
+    "span, whatever it was before a tracked change",
+    row(cell("a", `${span}<w:tcPrChange>${span}${span}</w:tcPrChange>`)) +
+      row(cell("1") + cell("2")),
+    "a|/1|2|/",
+  ],
+  [
+    "table inside a cell",
+    row(cell("a")) + row(cell(table(2, row(cell("x")))) + cell("2")),
+    "a||/x|/|2|/",
+  ],
+])("a table keeps its cells with a %s", (_case, rows, expected) => {
+  expect(outline(evenRows(table(2, rows)))).toBe(expected);
+});
+
+test("a table declares every column it uses", () => {
+  const wide = row(cell("1") + cell("2"));
+  expect(evenRows(table(1, wide))).toBe(table(2, wide));
+  expect(evenRows(`<w:tbl>${wide}</w:tbl>`)).toBe(table(2, wide));
+  expect(evenRows(`<w:tbl><w:tblGrid/>${wide}</w:tbl>`)).toBe(table(2, wide));
+  const huge = row(cell("1", '<w:gridSpan w:val="999999999"/>'));
+  expect(evenRows(table(1, huge))).toBe(table(63, huge));
 });
