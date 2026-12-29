@@ -128,6 +128,28 @@ test("converts one Word file to HTML", async ({ page }) => {
   await cleanUp(page);
 });
 
+test("turns a Word file into an EPUB by way of HTML", async ({ page }) => {
+  await open(page);
+  await page.getByTestId("input-files-upload").setInputFiles({
+    name: "Short.docx",
+    mimeType: "application/octet-stream",
+    buffer: makeDocx("<w:p><w:r><w:t>A short book.</w:t></w:r></w:p>"),
+  });
+  await page.getByRole("checkbox", { name: /Short.docx/ }).check();
+  await page.getByTestId("button-word-html").click();
+  await expect(page.getByTestId("button-epub-make")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Short.html/ }).check();
+  await page.getByTestId("input-epub-title").fill("A Short Book");
+  await page.getByTestId("input-epub-author").fill("A. Writer");
+  await expectAccessible(page);
+  await page.getByTestId("button-epub-make").click();
+  await expect(page.getByTestId("display-job-status")).toHaveText(
+    "Created Short.epub.",
+  );
+  await expectUniqueIds(page);
+  await cleanUp(page);
+});
+
 test("a second window is told, and can take over", async ({
   page,
   browser,

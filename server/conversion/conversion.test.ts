@@ -7,6 +7,8 @@ import { isWorthRedrawing } from "./pdf/is-worth-redrawing.ts";
 import { planPdfProgram } from "./pdf/plan-pdf-program.ts";
 import { planPrograms } from "./plan-programs.ts";
 
+const fileId = "f";
+
 describe("file names", () => {
   test.each([
     ["../../etc/passwd", "passwd"],
@@ -18,7 +20,6 @@ describe("file names", () => {
     expect(cleanFileName(name)).toBe(expected);
   });
   test("names outputs", () => {
-    const fileId = "f";
     const combine = {
       operation: "combine",
       fileIds: [],
@@ -54,7 +55,11 @@ test("plans keep the input order and write only the output path", () => {
     "--",
     "/out",
   ]);
-  const [repack, redraw] = planPrograms("compress", ["/a"], "/out");
+  const [repack, redraw] = planPrograms(
+    { operation: "compress", fileId },
+    ["/a"],
+    "/out",
+  );
   expect(repack?.args.slice(-2)).toEqual(["/a", "/out.repacked.pdf"]);
   expect(redraw?.args).toContain("-dSAFER");
   expect(redraw?.args.slice(-2)).toEqual(["-sOutputFile=/out", "/a"]);
@@ -68,7 +73,11 @@ test("pictures lose quality only when that saves a tenth more", () => {
 });
 
 test("a Word file is prepared, then read in pandoc's sandbox", () => {
-  const [prepare, read] = planPrograms("docx-to-html", ["/a"], "/o.html");
+  const [prepare, read] = planPrograms(
+    { operation: "docx-to-html", fileId },
+    ["/a"],
+    "/o.html",
+  );
   expect(prepare?.program).toBe("prepare-docx");
   expect(prepare?.args).toEqual(["/a", "/o.html.docx"]);
   expect(read?.program).toBe("pandoc");

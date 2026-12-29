@@ -1,4 +1,4 @@
-const isSafe = /^\s*(?:#|https?:|mailto:)/i;
+import { isSafeLink } from "../is-safe-link.ts";
 
 /**
  * Leaves only links inside the page and to web and mail addresses. Pandoc
@@ -7,7 +7,7 @@ const isSafe = /^\s*(?:#|https?:|mailto:)/i;
 export function removeUnsafeLinks(html: string): string {
   return html.replace(/<a\b[^>]*>/g, (tag) =>
     tag.replace(/\shref="([^"]*)"/g, (attribute, address: string) =>
-      isSafe.test(address) ? attribute : "",
+      isSafeLink(address) ? attribute : "",
     ),
   );
 }

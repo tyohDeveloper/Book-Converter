@@ -9,6 +9,17 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("compress"), fileId: z.uuid() }),
   z.object({ operation: z.literal("pdf-to-html"), fileId: z.uuid() }),
   z.object({ operation: z.literal("docx-to-html"), fileId: z.uuid() }),
+  // An empty value means "use what the file says".
+  z.object({
+    operation: z.literal("html-to-epub"),
+    fileId: z.uuid(),
+    title: z.string().trim().max(500),
+    author: z.string().trim().max(500),
+    language: z
+      .string()
+      .trim()
+      .regex(/^(?:[a-z]{2,3}(?:-[a-z\d]{2,8})*)?$/i),
+  }),
 ]);
 
 export type JobRequest = Readonly<z.infer<typeof jobRequestSchema>>;

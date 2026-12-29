@@ -2,19 +2,20 @@
 
 Versions are in package-lock.json. Accepted licenses are in data/accepted-licenses.json.
 
-| Package               | Why                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| express               | HTTP routing and static files                                                                    |
-| react, react-dom      | Page                                                                                             |
-| @tanstack/react-query | Session reads and polling                                                                        |
-| zod                   | Checks data at every boundary                                                                    |
-| patch-package         | Applies our change to pdf-semantic-text; see PDF to HTML in docs/ARCHITECTURE.md                 |
-| pdf-semantic-text     | Reads PDFs for conversion to HTML; see E-3 in docs/EXCEPTIONS.md                                 |
-| @embedpdf/pdfium      | PDFium as WebAssembly; draws the pictures in a PDF. The PDF reader uses the same copy            |
-| qpdf (system)         | Combines and repacks PDFs; replaces pdf-lib, which has had no release since 2021                 |
-| fflate                | Opens and writes the ZIP container of Word files, so text pandoc skips can be moved              |
-| pandoc (system)       | Reads Word files for conversion to HTML; GPL, run as a separate program and not distributed here |
-| ghostscript (system)  | Shrinks pictures in PDFs; AGPL, run as a separate program and not distributed here               |
+| Package               | Why                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| express               | HTTP routing and static files                                                                                     |
+| react, react-dom      | Page                                                                                                              |
+| @tanstack/react-query | Session reads and polling                                                                                         |
+| zod                   | Checks data at every boundary                                                                                     |
+| patch-package         | Applies our change to pdf-semantic-text; see PDF to HTML in docs/ARCHITECTURE.md                                  |
+| pdf-semantic-text     | Reads PDFs for conversion to HTML; see E-3 in docs/EXCEPTIONS.md                                                  |
+| @embedpdf/pdfium      | PDFium as WebAssembly; draws the pictures in a PDF. The PDF reader uses the same copy                             |
+| qpdf (system)         | Combines and repacks PDFs; replaces pdf-lib, which has had no release since 2021                                  |
+| fflate                | Opens and writes the ZIP container of Word files, so text pandoc skips can be moved                               |
+| parse5                | Reads HTML as browsers do, so it can be cleaned before it becomes an EPUB                                         |
+| pandoc (system)       | Reads Word files for conversion to HTML and writes EPUBs; GPL, run as a separate program and not distributed here |
+| ghostscript (system)  | Shrinks pictures in PDFs; AGPL, run as a separate program and not distributed here                                |
 
 Development only:
 

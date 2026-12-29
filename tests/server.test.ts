@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { strFromU8, unzipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Programs } from "../server/workflows/ports.ts";
 import { makeDocx } from "./make-docx.ts";
@@ -411,5 +412,63 @@ describe("Word files", () => {
     const request = { operation: "docx-to-html", fileId };
     const refused = await server.call("POST", "job", request);
     expect(await refused.text()).toContain("not a Word file");
+  });
+});
+
+describe("EPUBs", () => {
+  const convert = async (name: string, page: string, details = {}) => {
+    const { files } = await server.view(upload(name, Buffer.from(page)));
+    const blank = { title: "", author: "", language: "" };
+    const request = { operation: "html-to-epub", fileId: files[0]?.id };
+    await server.call("POST", "job", { ...request, ...blank, ...details });
+    const { files: after, job } = await server.finishJob();
+    const output = after.find(({ origin }) => origin === "output");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    const parts = unzipSync(new Uint8Array(await response.arrayBuffer()));
+    const read = (path: string) =>
+      strFromU8(parts[`EPUB/${path}`] ?? Buffer.of());
+    return { job, output, read, names: Object.keys(parts) };
+  };
+
+  test("have chapters, contents, links, pictures and details", async () => {
+    const picture = `<img alt="Dot" src="data:image/png;base64,${Buffer.from("png").toString("base64")}">`;
+    const page = `<html lang="en"><title>Page</title><h1>Book</h1><h2>One</h2><p>See <a href="#two">two</a>.</p><h2 id="two">Two</h2><p>${picture}</p></html>`;
+    const { job, output, read, names } = await convert("Book.html", page, {
+      title: "Life & *Times*",
+      author: "A. Writer",
+      language: "en-GB",
+    });
+    expect(job?.message).toBe("Created Book.epub.");
+    expect(output).toMatchObject({ name: "Book.epub", kind: "epub" });
+    expect(names[0]).toBe("mimetype");
+    expect(read("content.opf")).toContain("Life &amp; *Times*</dc:title>");
+    expect(read("content.opf")).toContain("A. Writer</dc:creator>");
+    expect(read("content.opf")).toContain("en-GB</dc:language>");
+    expect(read("nav.xhtml")).toMatch(/One[^]*Two/);
+    expect(read("text/ch002.xhtml")).toContain('href="ch003.xhtml#two"');
+    expect(read("text/ch003.xhtml")).toMatch(/<img[^>]*alt="Dot"/);
+    expect(read("media/file0.png")).toBe("png");
+  });
+  test("never take in files from the server, and say what is missing", async () => {
+    const secret = join(server.root, "secret.png");
+    await writeFile(secret, "secret");
+    const { job, names } = await convert(
+      "a.xhtml",
+      `<html><head><title/></head><body><p><a id="x"/>Text<img src="${secret}"/><object data="${secret}"/></p></body></html>`,
+    );
+    expect(job?.message).toContain("Created a.epub. 1 picture was left out");
+    expect(names.filter((name) => name.includes("media"))).toEqual([]);
+  });
+  test("need an HTML file and a possible language", async () => {
+    const { files } = await server.view(upload("a.pdf", makePdf(1)));
+    const request = { operation: "html-to-epub", fileId: files[0]?.id };
+    const details = { title: "", author: "", language: "" };
+    const refused = await server.call("POST", "job", {
+      ...request,
+      ...details,
+    });
+    expect(await refused.text()).toContain("not an HTML file");
+    const bad = { ...request, ...details, language: "English!" };
+    expect((await server.call("POST", "job", bad)).status).toBe(400);
   });
 });
