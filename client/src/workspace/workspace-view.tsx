@@ -8,6 +8,7 @@ import { UploadPanel } from "../files/upload-panel.tsx";
 import { useChanges } from "../session/use-changes.ts";
 import { JobStatus } from "../tools/job-status.tsx";
 import { PdfTools } from "../tools/pdf-tools.tsx";
+import { WordTools } from "../tools/word-tools.tsx";
 
 type Props = Readonly<{
   session: SessionView;
@@ -19,6 +20,8 @@ export function WorkspaceView({ session, show }: Props) {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const { files, job } = session;
   const selected = chosen.flatMap((id) => files.filter((f) => f.id === id));
+  const pdfs = selected.filter(({ kind }) => kind === "pdf");
+  const wordFiles = selected.filter(({ kind }) => kind === "docx");
   const isBusy = changes.busy !== "" || job?.status === "running";
   return (
     <>
@@ -50,7 +53,8 @@ export function WorkspaceView({ session, show }: Props) {
           ))}
         </ul>
       </section>
-      <PdfTools selected={selected} changes={changes} isBusy={isBusy} />
+      <PdfTools selected={pdfs} changes={changes} isBusy={isBusy} />
+      <WordTools selected={wordFiles} changes={changes} isBusy={isBusy} />
       <JobStatus job={job} changes={changes} />
       {changes.error !== "" && (
         <p role="alert" className="error" data-testid="text-workspace-error">

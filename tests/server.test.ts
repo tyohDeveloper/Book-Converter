@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Programs } from "../server/workflows/ports.ts";
+import { makeDocx } from "./make-docx.ts";
 import { makePdf } from "./make-pdf.ts";
 import { makeTextPdf } from "./make-text-pdf.ts";
 import { startTestServer } from "./start-test-server.ts";
@@ -239,5 +240,95 @@ describe("jobs", () => {
     const { job } = await server.finishJob();
     expect(job?.status).toBe("failed");
     expect(await filesOnDisk()).toBe(2);
+  });
+});
+
+describe("Word files", () => {
+  const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`;
+  const paragraph = (text: string, properties = "") =>
+    `<w:p><w:pPr>${properties}</w:pPr>${run(text)}</w:p>`;
+  const styled = (style: string, text: string) =>
+    paragraph(text, `<w:pStyle w:val="${style}"/>`);
+  const numbered = (text: string) =>
+    paragraph(
+      text,
+      '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>',
+    );
+  const convert = async (docx: Buffer) => {
+    const { files } = await server.view(upload("Book.docx", docx));
+    const request = { operation: "docx-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after, job } = await server.finishJob();
+    const output = after.find(({ origin }) => origin === "output");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    return { job, output, html: await response.text() };
+  };
+
+  test("keep their title, headings, quotes and list numbers", async () => {
+    const { job, output, html } = await convert(
+      makeDocx(
+        [
+          styled("Title", "The Book"),
+          styled("Subtitle", "A tale"),
+          styled("Heading1", "One"),
+          styled("Chapter", "Two"),
+          styled("Quote", "Quoted."),
+          numbered("first"),
+          paragraph("Between."),
+          numbered("second"),
+        ].join(""),
+      ),
+    );
+    expect(job?.message).toBe("Created Book.html.");
+    expect(output).toMatchObject({ name: "Book.html", kind: "html" });
+    expect(html).toContain('<h1 class="title">The Book</h1>');
+    expect(html).toContain("A tale");
+    expect(html).toMatch(/<h1[^>]*>One<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Two<\/h1>/);
+    expect(html).toMatch(/<blockquote>\s*<p>Quoted\.<\/p>/);
+    expect(html).toContain('start="2"');
+  });
+  test("keep inserted text, notes, equations and pictures", async () => {
+    const equation =
+      '<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath>';
+    const drawing = "http://schemas.openxmlformats.org/drawingml/2006";
+    const picture = `<w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><wp:docPr id="1" name="p" descr="A red dot"/><a:graphic xmlns:a="${drawing}/main"><a:graphicData uri="${drawing}/picture"><pic:pic xmlns:pic="${drawing}/picture"><pic:blipFill><a:blip r:embed="picture"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
+    const body = `<w:p>${run("Start ")}<w:ins w:id="1" w:author="a">${run("added")}</w:ins><w:del w:id="2" w:author="a"><w:r><w:delText>gone</w:delText></w:r></w:del><w:r><w:footnoteReference w:id="2"/></w:r>${equation}<w:r>${picture}</w:r></w:p>`;
+    const { html } = await convert(
+      makeDocx(body, { footnote: "The note.", picture: Buffer.from("png") }),
+    );
+    expect(html).toContain("Start added");
+    expect(html).not.toContain("gone");
+    expect(html).toContain("The note.");
+    expect(html).toContain('href="#fn1"');
+    expect(html).toContain('href="#fnref1"');
+    expect(html).toContain("<math");
+    expect(html).toContain('src="data:image/png;base64,cG5n"');
+    expect(html).toContain('alt="A red dot"');
+  });
+  test("keep web links and lose links that run scripts", async () => {
+    const link = (index: number, text: string) =>
+      `<w:p><w:hyperlink r:id="link${String(index)}">${run(text)}</w:hyperlink></w:p>`;
+    const { html } = await convert(
+      makeDocx(link(0, "web") + link(1, "bad") + paragraph("&lt;script&gt;"), {
+        links: ["https://example.org/", "javascript:alert(1)"],
+      }),
+    );
+    expect(html).toContain('<a href="https://example.org/">web</a>');
+    expect(html).toContain("bad");
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("<script");
+  });
+  test("say why when they are empty, damaged or not Word files", async () => {
+    const empty = await convert(makeDocx("<w:p/>"));
+    expect(empty.job?.message).toContain("nothing that can be converted");
+    await server.call("POST", "cleanup", {});
+    const damaged = await convert(Buffer.from("PK broken"));
+    expect(damaged.job?.message).toContain("Word file could not be processed");
+    const { files } = await server.view(upload("a.pdf", makePdf(1)));
+    const fileId = files.find(({ kind }) => kind === "pdf")?.id;
+    const request = { operation: "docx-to-html", fileId };
+    const refused = await server.call("POST", "job", request);
+    expect(await refused.text()).toContain("not a Word file");
   });
 });

@@ -14,7 +14,7 @@ const fileViewSchema = z
 const jobViewSchema = z
   .object({
     id: z.uuid(),
-    operation: z.enum(["combine", "compress", "pdf-to-html"]),
+    operation: z.enum(["combine", "compress", "pdf-to-html", "docx-to-html"]),
     status: z.enum(["running", "succeeded", "failed", "cancelled"]),
     message: z.string(),
   })

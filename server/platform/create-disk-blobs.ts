@@ -70,6 +70,7 @@ export function createDiskBlobs(root: string): Blobs {
   return {
     ...createWorkBlobs(root),
     ...createContentBlobs(root),
+    readText: (path) => captureStorage(() => readFile(path, "utf8")),
     measure: () => captureStorage(() => measureDirectory(root)),
     empty: () => flatten(captureStorage(() => emptyRoot(root))),
   };

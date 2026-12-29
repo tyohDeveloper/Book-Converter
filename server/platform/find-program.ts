@@ -12,6 +12,10 @@ const readable = ["server", "node_modules", "package.json"];
  * cut to its own code and the work directory: no network, no other files.
  */
 export function findProgram(plan: ProgramPlan, workDirectory: string): Command {
+  if (plan.program === "pandoc") {
+    const template = `--template=${join(root, "data/docx-content.template")}`;
+    return { path: "pandoc", args: [...plan.args, template] };
+  }
   if (plan.program !== "read-pdf") {
     return { path: plan.program, args: plan.args };
   }

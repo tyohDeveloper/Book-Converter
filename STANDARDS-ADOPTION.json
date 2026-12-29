@@ -67,6 +67,18 @@
       ]
     },
     {
+      "name": "zlib (used by pandoc)",
+      "kind": "library",
+      "language": "c",
+      "boundary": "server/platform/start-program.ts",
+      "source": "Ubuntu 26.04 package pandoc 3.7.0.2+ds-1; apt verifies the archive signature and package hash",
+      "isolation": "out-of-process",
+      "reviewPaths": [
+        "server/platform/start-program.ts",
+        "server/conversion/docx-html/plan-pandoc.ts"
+      ]
+    },
+    {
       "name": "PDFium (through @embedpdf/pdfium)",
       "kind": "library",
       "language": "cpp",
