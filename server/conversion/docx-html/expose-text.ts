@@ -1,6 +1,4 @@
-/** Comments, CDATA, tags (a quoted ">" does not end one) and text. */
-const tokens =
-  /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<(?:"[^"]*"|'[^']*'|[^>"'])*>|[^<]+/g;
+import { splitXml } from "./split-xml.ts";
 
 /** An open element, with what belongs after it, such as its text boxes. */
 type Frame = Readonly<{
@@ -122,7 +120,7 @@ const handlers: ReadonlyMap<string, Handler> = new Map<string, Handler>([
 export function exposeText(xml: string): string {
   const frames: Frame[] = [];
   open(frames, []);
-  for (const token of xml.match(tokens) ?? []) {
+  for (const token of splitXml(xml)) {
     const name = /^<(\/?[\w:]+)/.exec(token)?.[1] ?? "";
     const handler = token.endsWith("/>") ? append : handlers.get(name);
     (handler ?? append)(frames, token);

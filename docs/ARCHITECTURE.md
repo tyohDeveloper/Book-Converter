@@ -7,15 +7,15 @@ files in a temporary directory. It converts by running outside programs.
 
 `eslint.config.js` enforces this table. A file outside it fails lint.
 
-| Role             | Paths                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| VIEW             | `client/src/**/*.tsx`                                                                   |
-| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows`               |
-| STATE            | `server/session`                                                                        |
-| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                                  |
-| DATA             | `data`, `client/src/tokens.css`                                                         |
-| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                                  |
-| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `server/prepare-docx.ts`, `client/src/main.tsx` |
+| Role             | Paths                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| VIEW             | `client/src/**/*.tsx`                                                                                             |
+| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows`                                         |
+| STATE            | `server/session`                                                                                                  |
+| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                                                            |
+| DATA             | `data`, `client/src/tokens.css`                                                                                   |
+| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                                                            |
+| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `server/prepare-docx.ts`, `server/prepare-html.ts`, `client/src/main.tsx` |
 
 There is no PURE-CORE, MODEL or REMOTE. Design tokens are the custom properties in
 `client/src/tokens.css`.
@@ -63,8 +63,8 @@ qpdf combines and repacks PDFs, Ghostscript redraws them and pandoc reads Word f
 too, so a PDF that hangs or crashes it cannot stop the server.
 
 Each runs as a separate process with a fixed argument list, no shell, a minimal
-environment and a time limit. Ghostscript runs in its safe mode. pandoc runs in its
-sandbox, which stops it from reading other files, and may use 2 GB of memory. The
+environment and a time limit. Ghostscript runs in its safe mode. pandoc may use 2 GB of memory. It reads Word files in its sandbox, which stops it
+from reading other files. The
 PDF reader runs PDFium as WebAssembly, under Node's permission model: it can read
 only its own code and the job's directory, and has no network. The operating system
 does not confine qpdf, Ghostscript and pandoc further on every platform; the
@@ -95,13 +95,25 @@ through, because its index is at the end; both programs need the whole file.
 ## Word to HTML
 
 1. `server/prepare-docx.ts` rewrites the file so that pandoc finds all its text: text
-   boxes, simple fields, custom XML, readings above text, and "Strict Open XML" names.
+   boxes, simple fields, custom XML, readings above text, table rows of unequal length,
+   and "Strict Open XML" names.
    It has the same limits as the PDF reader, and stops at 500 MB unpacked.
 2. pandoc writes the content with its pictures inside it, through the template
    `data/docx-content.template`. The template keeps the title, subtitle, author,
    date and abstract, which pandoc otherwise takes out of the text.
 3. `server/conversion/docx-html` removes links that are not to the page itself or to
    web or mail addresses. The page around the content is the one PDFs get.
+
+## HTML to EPUB
+
+1. `server/prepare-html.ts` reads the page as a browser would and removes scripts,
+   forms, dead links and every address that would load something: only pictures
+   inside the file stay. It has the same limits as the PDF reader. It also picks the
+   title, the language and the heading level that starts a chapter file.
+2. pandoc writes the EPUB. Its sandbox cannot do this with Ubuntu's package, which
+   is why step 1 must leave it nothing to fetch.
+
+The page's own styles are not kept; pandoc's plain book style is used.
 
 ## Personal data
 

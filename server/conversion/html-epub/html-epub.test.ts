@@ -1,0 +1,84 @@
+import { describe, expect, test } from "vitest";
+import { chooseSplitLevel } from "./choose-split-level.ts";
+import { closeEmptyTags } from "./close-empty-tags.ts";
+import { prepareBook } from "./prepare-book.ts";
+
+const blank = { title: "", author: "", language: "" };
+const clean = (body: string) =>
+  prepareBook(body, blank, "File").html.replace(/^.*?utf-8">/, "");
+const picture = "data:image/png;base64,AAAA";
+
+describe("what an EPUB cannot hold", () => {
+  test.each([
+    ["<p>a<script>b</script><style>c</style></p>", "<p>a</p>"],
+    ['<p onclick="x()">a</p>', "<p>a</p>"],
+    ['<iframe src="/etc/passwd"></iframe><p>a</p>', "<p>a</p>"],
+    ['<p style="background: url(http://e/x)">a</p>', "<p>a</p>"],
+    ['<a href="javascript:x">a</a>', "<a>a</a>"],
+    ['<a href="other.html">a</a>', "<a>a</a>"],
+    ['<a href="http://a b/">a</a>', "<a>a</a>"],
+    ['<a href="#nowhere">a</a>', "<a>a</a>"],
+    [
+      '<svg><image xlink:href="http://e/x"/></svg>',
+      "<svg><image></image></svg>",
+    ],
+  ])("%s", (html, expected) => {
+    expect(clean(html)).toBe(expected);
+  });
+  test("a picture outside the file leaves its description", () => {
+    const html = `<p><img src="/etc/passwd" alt="A cat"><img src="data:image/x-emf,A"><img src="${picture}"></p>`;
+    expect(clean(html)).toBe(`<p>A cat<img src="${picture}"></p>`);
+    expect(prepareBook(html, blank, "").missingPictures).toBe(2);
+  });
+});
+
+test("links to places in the page stay, by name or identifier", () => {
+  const html =
+    '<a name="a">x</a><p id="b">y</p><a href="#a">1</a><a href="#b">2</a>';
+  expect(clean(html)).toBe(html.replace("name=", "id="));
+});
+
+test("headings suit a table of contents", () => {
+  expect(clean('<h2><a id="c1"></a>One</h2><a href="#c1">1</a>')).toBe(
+    '<h2 id="c1">One</h2><a href="#c1">1</a>',
+  );
+  expect(clean(`<h2><img src="${picture}"></h2>`)).toBe(
+    `<div><img src="${picture}"></div>`,
+  );
+});
+
+test("details come from the user, then the page, then a default", () => {
+  const page = '<html lang="fr"><title> Le\n livre </title><p>a</p></html>';
+  const given = { title: "Mine", author: "Me", language: "de" };
+  expect(prepareBook(page, given, "File").details).toEqual(given);
+  expect(prepareBook(page, blank, "File").details).toEqual({
+    title: "Le livre",
+    author: "",
+    language: "fr",
+  });
+  const bare = prepareBook('<html lang="_"><p>a</p></html>', blank, "File");
+  expect(bare.details).toEqual({ title: "File", author: "", language: "en" });
+});
+
+describe("where chapters start", () => {
+  const words = (count: number) => `<p>${"word ".repeat(count)}</p>`;
+  test.each([
+    ["no headings", "<p>a</p>", 1],
+    ["chapters", "<h1>1</h1><h2>a</h2><h2>b</h2><h1>2</h1>", 1],
+    ["a title over chapters", "<h1>T</h1><h2>1</h2><h2>2</h2>", 2],
+    [
+      "long parts",
+      `<h1>I</h1><h2>1</h2>${words(15_000)}<h2>2</h2>${words(15_000)}<h1>II</h1>`,
+      2,
+    ],
+    ["long chapters", `<h1>1</h1>${words(30_000)}<h1>2</h1>`, 1],
+  ])("%s", (_case, html, expected) => {
+    expect(chooseSplitLevel(html)).toBe(expected);
+  });
+});
+
+test("XHTML's empty tags are closed, and void ones left alone", () => {
+  expect(closeEmptyTags('<a id="x>y"/>b<br/><img src="c"/>')).toBe(
+    '<a id="x>y"></a>b<br/><img src="c"/>',
+  );
+});

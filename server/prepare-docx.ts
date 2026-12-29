@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { argv } from "node:process";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { z } from "zod";
+import { evenRows } from "./conversion/docx-html/even-rows.ts";
 import { exposeText } from "./conversion/docx-html/expose-text.ts";
 import { useTransitionalNames } from "./conversion/docx-html/use-transitional-names.ts";
 
@@ -22,7 +23,7 @@ const parts = unzipSync(await readFile(input), {
 const prepared = Object.entries(parts).map(([name, content]) => {
   // bug: word-emf-wmf-pictures
   if (!/\.(?:xml|rels)$/i.test(name)) return [name, content] as const;
-  const text = exposeText(useTransitionalNames(strFromU8(content)));
+  const text = evenRows(exposeText(useTransitionalNames(strFromU8(content))));
   return [name, strToU8(text)] as const;
 });
 await writeFile(output, zipSync(Object.fromEntries(prepared), { level: 0 }));

@@ -1,9 +1,10 @@
 import type { JobRequest } from "../../shared/job-request-schema.ts";
 import type { Result } from "../../shared/result.ts";
+import { kindOutput } from "../conversion/file-name/kind-output.ts";
 import { nameOutput } from "../conversion/file-name/name-output.ts";
-import { describeShrinking } from "../conversion/pdf/describe-shrinking.ts";
 import { planPrograms } from "../conversion/plan-programs.ts";
 import type { StoredFile } from "../session/session-state.ts";
+import { describeOutput } from "./describe-output.ts";
 import type { Blobs, Draft } from "./ports.ts";
 import { readSmallerDraft } from "./read-smaller-draft.ts";
 import { storeDraft } from "./store-draft.ts";
@@ -26,18 +27,18 @@ async function storeOutput(
 ): Promise<Result<string>> {
   const [first] = inputs;
   const inputBytes = first?.bytes ?? 0;
-  const isShrinking = request.operation === "compress";
-  if (isShrinking && draft.bytes >= inputBytes) {
+  if (request.operation === "compress" && draft.bytes >= inputBytes) {
     return { ok: true, value: "This PDF cannot be made smaller." };
   }
   const name = nameOutput(request, first?.name ?? "");
-  const kind = request.operation.endsWith("-to-html") ? "html" : "pdf";
+  const kind = kindOutput(request.operation);
   const description = { name, kind, origin: "output" } as const;
   const stored = await storeDraft(workspace, sessionId, draft, description);
-  const message = isShrinking
-    ? describeShrinking(name, inputBytes, draft.bytes)
-    : `Created ${name}.`;
-  return stored.ok ? { ok: true, value: message } : stored;
+  if (!stored.ok) return stored;
+  const output = { name, bytes: draft.bytes, path: draft.path };
+  const { blobs } = workspace;
+  const value = await describeOutput(blobs, request, output, inputBytes);
+  return { ok: true, value };
 }
 
 async function lendInputs(
@@ -78,13 +79,13 @@ export async function convertPdf(
   signal: AbortSignal,
 ): Promise<Result<string>> {
   const { blobs, programs } = workspace;
-  const { operation } = job.request;
+  const { request } = job;
   // The extension matters: pandoc takes the output format from it.
-  const extension = operation === "docx-to-html" ? "html" : "pdf";
-  const path = `${directory}/output.${extension}`;
+  const path = `${directory}/output.${kindOutput(request.operation)}`;
+  const name = job.inputs[0]?.name;
   const inputs = await lendInputs(blobs, job, directory);
   if (!inputs.ok) return inputs;
-  for (const plan of planPrograms(operation, inputs.value, path)) {
+  for (const plan of planPrograms(request, inputs.value, path, name)) {
     const run = await programs.run(plan, directory, signal);
     if (!run.ok) return run;
   }

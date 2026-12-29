@@ -6,6 +6,7 @@ import { FileRow } from "../files/file-row.tsx";
 import { toggleId } from "../files/toggle-id.ts";
 import { UploadPanel } from "../files/upload-panel.tsx";
 import { useChanges } from "../session/use-changes.ts";
+import { EpubTool } from "../tools/epub-tool.tsx";
 import { JobStatus } from "../tools/job-status.tsx";
 import { PdfTools } from "../tools/pdf-tools.tsx";
 import { ShrinkTool } from "../tools/shrink-tool.tsx";
@@ -23,6 +24,7 @@ export function WorkspaceView({ session, show }: Props) {
   const selected = chosen.flatMap((id) => files.filter((f) => f.id === id));
   const pdfs = selected.filter(({ kind }) => kind === "pdf");
   const wordFiles = selected.filter(({ kind }) => kind === "docx");
+  const pages = selected.filter(({ kind }) => /html$/.test(kind));
   const isBusy = changes.busy !== "" || job?.status === "running";
   return (
     <>
@@ -54,6 +56,7 @@ export function WorkspaceView({ session, show }: Props) {
           ))}
         </ul>
       </section>
+      <EpubTool selected={pages} changes={changes} isBusy={isBusy} />
       <PdfTools selected={pdfs} changes={changes} isBusy={isBusy} />
       <ShrinkTool selected={pdfs} changes={changes} isBusy={isBusy} />
       <WordTools selected={wordFiles} changes={changes} isBusy={isBusy} />
