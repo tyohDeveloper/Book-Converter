@@ -46,6 +46,8 @@ configured temporary directory:
 
 - `<session>/files/<sha256>`: content, stored once however often it is uploaded.
 - `<session>/work/<id>/`: one job's working directory, removed when the job ends.
+  Input files appear in it as links ending in `.pdf`, the only PDF names that
+  Ubuntu's security profile lets qpdf open.
 
 The directory is emptied when the server starts, after it has taken its port, so a
 second copy cannot delete a running copy's files. "Clean up files" cancels the job

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, rename, rm } from "node:fs/promises";
+import { link, mkdir, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import type { Blobs, Draft } from "../workflows/ports.ts";
@@ -43,7 +43,10 @@ function createWorkBlobs(root: string) {
 function createContentBlobs(root: string) {
   const locate = locateIn(root);
   return {
-    locate,
+    // A link costs no copy. Ubuntu lets qpdf open only names ending in .pdf,
+    // and checks the name used, so a symbolic link would not do.
+    lend: (sessionId: string, hash: string, path: string) =>
+      captureStorage(() => link(locate(sessionId, hash), path).then(done)),
     keep: (sessionId: string, { path, hash }: Draft) =>
       captureStorage(() => rename(path, locate(sessionId, hash)).then(done)),
     remove: (sessionId: string, hash: string) =>

@@ -3,7 +3,7 @@ import type { Result } from "../../shared/result.ts";
 import { nameOutput } from "../conversion/file-name/name-output.ts";
 import { planPdfProgram } from "../conversion/pdf/plan-pdf-program.ts";
 import type { StoredFile } from "../session/session-state.ts";
-import type { Draft } from "./ports.ts";
+import type { Blobs, Draft } from "./ports.ts";
 import { storeDraft } from "./store-draft.ts";
 import type { Workspace } from "./workspace.ts";
 
@@ -29,6 +29,18 @@ async function storeOutput(
   return stored.ok ? { ok: true, value: `Created ${name}.` } : stored;
 }
 
+async function lendInputs(
+  blobs: Blobs,
+  { sessionId, inputs }: PdfJob,
+  directory: string,
+): Promise<Result<readonly string[]>> {
+  const paths = inputs.map((_, index) => `${directory}/${String(index)}.pdf`);
+  const lent = await Promise.all(
+    inputs.map(({ hash }, i) => blobs.lend(sessionId, hash, paths[i] ?? "")),
+  );
+  return lent.find((outcome) => !outcome.ok) ?? { ok: true, value: paths };
+}
+
 /** Runs a job's program and stores its output. Returns a message to show. */
 export async function convertPdf(
   workspace: Workspace,
@@ -38,10 +50,9 @@ export async function convertPdf(
 ): Promise<Result<string>> {
   const { blobs, programs } = workspace;
   const path = `${directory}/output.pdf`;
-  const inputs = job.inputs.map(({ hash }) =>
-    blobs.locate(job.sessionId, hash),
-  );
-  const plan = planPdfProgram(job.request.operation, inputs, path);
+  const inputs = await lendInputs(blobs, job, directory);
+  if (!inputs.ok) return inputs;
+  const plan = planPdfProgram(job.request.operation, inputs.value, path);
   const run = await programs.run(plan, directory, signal);
   if (!run.ok) return run;
   const draft = await blobs.readDraft(path);

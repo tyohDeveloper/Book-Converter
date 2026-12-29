@@ -23,7 +23,12 @@ export type Blobs = Readonly<{
   readDraft: (path: string) => Promise<Result<Draft>>;
   keep: (sessionId: string, draft: Draft) => Promise<Result<null>>;
   remove: (sessionId: string, hash: string) => Promise<Result<null>>;
-  locate: (sessionId: string, hash: string) => string;
+  /** Gives a job a session file under a name its program accepts. */
+  lend: (
+    sessionId: string,
+    hash: string,
+    path: string,
+  ) => Promise<Result<null>>;
   open: (sessionId: string, hash: string) => Promise<Result<Readable>>;
   measure: () => Promise<Result<number>>;
   empty: () => Promise<Result<null>>;

@@ -41,8 +41,10 @@ test("plans keep the input order and write only the output path", () => {
   expect(combine.args).toEqual([
     "--empty",
     "--pages",
-    "/b",
-    "/a",
+    "--file=/b",
+    "--range=1-z",
+    "--file=/a",
+    "--range=1-z",
     "--",
     "/out",
   ]);

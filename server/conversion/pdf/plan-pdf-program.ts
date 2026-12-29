@@ -26,7 +26,12 @@ export function planPdfProgram(
   outputPath: string,
 ): ProgramPlan {
   if (operation === "combine") {
-    const args = ["--empty", "--pages", ...inputPaths, "--", outputPath];
+    // With an explicit range, qpdf says why it cannot open a file.
+    const pages = inputPaths.flatMap((path) => [
+      `--file=${path}`,
+      "--range=1-z",
+    ]);
+    const args = ["--empty", "--pages", ...pages, "--", outputPath];
     // qpdf exits with 3 when it repaired something and still wrote the file.
     return { program: "qpdf", args, successCodes: [0, 3] };
   }
