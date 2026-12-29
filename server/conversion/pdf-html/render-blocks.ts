@@ -1,0 +1,56 @@
+import { findCompounds } from "./find-compounds.ts";
+import { joinBlocks } from "./join-blocks.ts";
+import { measureFullLine } from "./measure-full-line.ts";
+import type { PdfBlock, PdfDocument } from "./pdf-document-schema.ts";
+import { planHeadings } from "./plan-headings.ts";
+import { renderInline } from "./render-inline.ts";
+import { splitBlock } from "./split-block.ts";
+
+/** Running headers and the like, and images, which are not converted yet. */
+const omitted: readonly PdfBlock["kind"][] = [
+  "header",
+  "footer",
+  "page-number",
+  "margin",
+  "other",
+  "image",
+];
+
+function renderBlock(block: PdfBlock, compounds: ReadonlySet<string>): string {
+  switch (block.kind) {
+    case "decoration":
+      return "<hr>";
+    case "figure":
+    case "table":
+    case "formula": {
+      const text = renderInline(block, { compounds, keepsLines: true });
+      return `<pre class="${block.kind}">${text}</pre>`;
+    }
+    case "note":
+      return `<p class="note">${renderInline(block, { compounds })}</p>`;
+    default:
+      return `<p>${renderInline(block, { compounds })}</p>`;
+  }
+}
+
+/** Writes the document's content as HTML elements, one on each line. */
+export function renderBlocks({ pages }: PdfDocument): string {
+  const all = pages.flatMap(({ blocks }) => blocks);
+  const compounds = findCompounds(all.map(({ text }) => text));
+  const joined = joinBlocks(all.filter(({ kind }) => !omitted.includes(kind)));
+  const fullLine = measureFullLine(joined);
+  const blocks = joined.flatMap((block) => {
+    if (block.kind === "body") return splitBlock(block, fullLine);
+    // The reader can take a table of contents for notes.
+    return block.kind === "note" ? splitBlock(block, 0) : [block];
+  });
+  const levels = planHeadings(blocks).values();
+  const elements = blocks.map((block) => {
+    if (block.kind !== "heading") return renderBlock(block, compounds);
+    const level = levels.next().value ?? null;
+    const text = renderInline(block, { compounds, isHeading: true });
+    if (level === null) return `<p class="title-line">${text}</p>`;
+    return `<h${String(level)}>${text}</h${String(level)}>`;
+  });
+  return elements.join("\n");
+}
