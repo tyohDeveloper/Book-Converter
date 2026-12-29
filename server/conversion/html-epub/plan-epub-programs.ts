@@ -6,6 +6,7 @@ type Request = Extract<JobRequest, { operation: "make-epub" }>;
 // Pandoc's sandbox cannot write EPUB with Ubuntu's package, so the preparing
 // program removes every address that pandoc would read from.
 const pandocArgs = [
+  // bug: epub-many-formulas
   "+RTS",
   "-M2G",
   "-RTS",

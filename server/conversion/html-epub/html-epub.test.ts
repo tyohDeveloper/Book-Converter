@@ -38,7 +38,7 @@ describe("what an EPUB cannot hold", () => {
 
 test("links to places in the page stay, by name or identifier", () => {
   const html =
-    '<a name="a">x</a><p id="b">y</p><a href="#a">1</a><a href="#b">2</a>';
+    '<a name="a">x</a><div id="b">y</div><a href="#a">1</a><a href="#b">2</a>';
   expect(clean(html)).toBe(html.replace("name=", "id="));
 });
 
@@ -92,4 +92,33 @@ test("XHTML's empty tags are closed, and void ones left alone", () => {
   expect(closeEmptyTags('<a id="x>y"/>b<br/><img src="c"/>')).toBe(
     '<a id="x>y"></a>b<br/><img src="c"/>',
   );
+});
+
+test("a heading keeps no empty parts, but every link target in them", () => {
+  const html = '<a href="#p">a</a><h2><b id="n"><i id="p"></i></b> A<br>B</h2>';
+  expect(clean(html)).toBe(
+    '<a href="#p">a</a><h2 id="n"> A<br>B</h2><div id="p"></div>',
+  );
+});
+
+describe("what pandoc needs to keep chapters and links", () => {
+  test.each([
+    [
+      "chapters stand outside the sections around them",
+      '<section lang="fr"><div><h2>A</h2><p lang="de">b</p></div></section><div><p>c</p></div>',
+      '<h2 lang="fr">A</h2><p lang="de">b</p><div><p>c</p></div>',
+    ],
+    [
+      "a link to a section leads into its chapter",
+      '<a href="#s">a</a><section id="s"><h2>A</h2></section><section id="t"><h2 id="u">B</h2></section>',
+      '<a href="#s">a</a><h2 id="s">A</h2><h2 id="u">B</h2><div id="t"></div>',
+    ],
+    [
+      "a link to a paragraph, list or note works",
+      '<a href="#p">a</a><a href="#l">b</a><p id="p">A</p><ul id="l"></ul><p id="q">B</p>',
+      '<a href="#p">a</a><a href="#l">b</a><p><span id="p"></span>A</p><div id="l"><ul></ul></div><p id="q">B</p>',
+    ],
+  ])("%s", (_name, html, expected) => {
+    expect(clean(html)).toBe(expected);
+  });
 });

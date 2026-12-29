@@ -5,6 +5,8 @@ import { chooseSplitLevel } from "./choose-split-level.ts";
 import { cleanNodes } from "./clean-nodes.ts";
 import { completeDetails } from "./complete-details.ts";
 import type { epubDetailsSchema } from "./epub-details-schema.ts";
+import { flattenChapters } from "./flatten-chapters.ts";
+import { keepTargets } from "./keep-targets.ts";
 import { listElements } from "./list-elements.ts";
 import { needsTitle } from "./needs-title.ts";
 import { removeDeadLinks } from "./remove-dead-links.ts";
@@ -35,7 +37,8 @@ export function prepareBook(
 ): Book {
   const all = listElements(parse(page).childNodes);
   const body = all.find(({ tagName }) => tagName === "body");
-  const nodes = removeDeadLinks(cleanNodes(body?.childNodes ?? []));
+  const cleaned = cleanNodes(body?.childNodes ?? []);
+  const nodes = keepTargets(flattenChapters(removeDeadLinks(cleaned)));
   const elements = listElements(nodes);
   const root = { nodeName: "#document-fragment", childNodes: nodes } as const;
   const html = serialize(root);
