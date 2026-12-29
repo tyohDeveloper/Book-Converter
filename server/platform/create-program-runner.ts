@@ -1,0 +1,54 @@
+import { kill } from "node:process";
+import type { Result } from "../../shared/result.ts";
+import type { Programs } from "../workflows/ports.ts";
+import { startProgram } from "./start-program.ts";
+import { waitForExit, type Exit } from "./wait-for-exit.ts";
+
+const damaged =
+  "The PDF could not be processed. It may be damaged or password-protected.";
+
+const isStopped = (signal: AbortSignal): boolean => signal.aborted;
+
+function describeStop(signal: AbortSignal): Result<null> {
+  const isTimeout =
+    signal.reason instanceof Error && signal.reason.name === "TimeoutError";
+  const failure = isTimeout
+    ? ({ code: "conversion-failed", message: "It took too long." } as const)
+    : ({ code: "cancelled", message: "Conversion cancelled." } as const);
+  return { ok: false, failure };
+}
+
+function describeFailure(program: string, exit: Exit): Result<null> {
+  console.error(`${program}:`, exit.details);
+  const missing = `${program} is not installed on the server.`;
+  const message = exit.hasStarted ? damaged : missing;
+  return { ok: false, failure: { code: "conversion-failed", message } };
+}
+
+function stopGroup(pid: number | undefined): void {
+  try {
+    if (pid !== undefined) kill(-pid, "SIGKILL");
+  } catch {
+    // The group has already exited.
+  }
+}
+
+export function createProgramRunner(): Programs {
+  return {
+    run: async ({ program, args, successCodes }, workDirectory, signal) => {
+      if (isStopped(signal)) return describeStop(signal);
+      const child = startProgram(program, args, workDirectory);
+      const stop = () => {
+        stopGroup(child.pid);
+      };
+      signal.addEventListener("abort", stop, { once: true });
+      const exit = await waitForExit(child);
+      signal.removeEventListener("abort", stop);
+      if (isStopped(signal)) return describeStop(signal);
+      const isDone = exit.code !== null && successCodes.includes(exit.code);
+      return isDone
+        ? { ok: true, value: null }
+        : describeFailure(program, exit);
+    },
+  };
+}

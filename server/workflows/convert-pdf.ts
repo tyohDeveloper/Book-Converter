@@ -1,0 +1,49 @@
+import type { JobRequest } from "../../shared/job-request-schema.ts";
+import type { Result } from "../../shared/result.ts";
+import { nameOutput } from "../conversion/file-name/name-output.ts";
+import { planPdfProgram } from "../conversion/pdf/plan-pdf-program.ts";
+import type { StoredFile } from "../session/session-state.ts";
+import type { Draft } from "./ports.ts";
+import { storeDraft } from "./store-draft.ts";
+import type { Workspace } from "./workspace.ts";
+
+export type PdfJob = Readonly<{
+  sessionId: string;
+  request: JobRequest;
+  inputs: readonly StoredFile[];
+}>;
+
+async function storeOutput(
+  workspace: Workspace,
+  { sessionId, request, inputs }: PdfJob,
+  draft: Draft,
+): Promise<Result<string>> {
+  const [first] = inputs;
+  const inputBytes = first?.bytes ?? 0;
+  if (request.operation === "compress" && draft.bytes >= inputBytes) {
+    return { ok: true, value: "Compressing would not make this PDF smaller." };
+  }
+  const name = nameOutput(request, first?.name ?? "");
+  const description = { name, kind: "pdf", origin: "output" } as const;
+  const stored = await storeDraft(workspace, sessionId, draft, description);
+  return stored.ok ? { ok: true, value: `Created ${name}.` } : stored;
+}
+
+/** Runs a job's program and stores its output. Returns a message to show. */
+export async function convertPdf(
+  workspace: Workspace,
+  job: PdfJob,
+  directory: string,
+  signal: AbortSignal,
+): Promise<Result<string>> {
+  const { blobs, programs } = workspace;
+  const path = `${directory}/output.pdf`;
+  const inputs = job.inputs.map(({ hash }) =>
+    blobs.locate(job.sessionId, hash),
+  );
+  const plan = planPdfProgram(job.request.operation, inputs, path);
+  const run = await programs.run(plan, directory, signal);
+  if (!run.ok) return run;
+  const draft = await blobs.readDraft(path);
+  return draft.ok ? storeOutput(workspace, job, draft.value) : draft;
+}
