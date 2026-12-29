@@ -14,14 +14,18 @@ img { max-width: 100%; height: auto; }
 `;
 
 /** Wraps converted content in a complete page that needs no other file. */
-export function renderPage(title: string, content: string): string {
+export function renderPage(
+  title: string,
+  content: string,
+  extraStyle = "",
+): string {
   return `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<style>${style}</style>
+<style>${style}${extraStyle}</style>
 </head>
 <body>
 <main>
