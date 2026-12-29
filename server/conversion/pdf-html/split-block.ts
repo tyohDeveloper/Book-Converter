@@ -20,7 +20,11 @@ const cut = <T extends Span>(spans: readonly T[], from: number, to: number) =>
 function slice(block: PdfBlock, from: number, to: number): PdfBlock {
   const styles = cut(block.styles, from, to);
   const footnoteRefs = cut(block.footnoteRefs, from, to);
-  return { ...block, text: block.text.slice(from, to), styles, footnoteRefs };
+  const { link, ...rest } = block;
+  const part = { ...rest, text: block.text.slice(from, to), styles };
+  // Only the first part is what a marker points to.
+  const isTarget = from === 0 && link !== undefined;
+  return { ...part, footnoteRefs, ...(isTarget ? { link } : {}) };
 }
 
 /** Separates paragraphs that the reader left together in one block. */

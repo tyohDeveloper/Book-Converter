@@ -27,7 +27,14 @@ const blockSchema = z.object({
   ]),
   level: z.int().positive().optional(),
   text: z.string(),
-  footnoteRefs: z.array(styleSchema.pick({ offset: true, length: true })),
+  noteId: z.string().optional(),
+  footnoteRefs: z.array(
+    z.object({
+      id: z.string(),
+      offset: z.int().nonnegative(),
+      length: z.int().nonnegative(),
+    }),
+  ),
   styles: z.array(styleSchema).default([]),
   continuesFromPrev: z.string().optional(),
   continuesOnNext: z.string().optional(),
@@ -39,5 +46,15 @@ export const pdfDocumentSchema = z.object({
   pages: z.array(z.object({ blocks: z.array(blockSchema) })),
 });
 
-export type PdfBlock = Readonly<z.infer<typeof blockSchema>>;
-export type PdfDocument = Readonly<z.infer<typeof pdfDocumentSchema>>;
+type Read = z.infer<typeof blockSchema>;
+type Marker = Read["footnoteRefs"][number] & Readonly<{ link?: string }>;
+
+/** A block; `link` ties a note and its marker together once they are matched. */
+export type PdfBlock = Readonly<
+  Omit<Read, "footnoteRefs"> & {
+    footnoteRefs: readonly Marker[];
+    link?: string;
+  }
+>;
+export type PdfPage = Readonly<{ blocks: readonly PdfBlock[] }>;
+export type PdfDocument = Readonly<{ pages: readonly PdfPage[] }>;

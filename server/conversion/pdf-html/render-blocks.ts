@@ -1,5 +1,6 @@
 import { findCompounds } from "./find-compounds.ts";
 import { joinBlocks } from "./join-blocks.ts";
+import { linkNotes } from "./link-notes.ts";
 import { measureFullLine } from "./measure-full-line.ts";
 import type { PdfBlock, PdfDocument } from "./pdf-document-schema.ts";
 import { planHeadings } from "./plan-headings.ts";
@@ -16,6 +17,12 @@ const omitted: readonly PdfBlock["kind"][] = [
   "image",
 ];
 
+function renderNote(text: string, link: string | undefined): string {
+  if (link === undefined) return `<p class="note">${text}</p>`;
+  const back = `<a href="#marker-${link}" aria-label="Back to the text">↩</a>`;
+  return `<p class="note" id="note-${link}">${text} ${back}</p>`;
+}
+
 function renderBlock(block: PdfBlock, compounds: ReadonlySet<string>): string {
   switch (block.kind) {
     case "decoration":
@@ -27,7 +34,7 @@ function renderBlock(block: PdfBlock, compounds: ReadonlySet<string>): string {
       return `<pre class="${block.kind}">${text}</pre>`;
     }
     case "note":
-      return `<p class="note">${renderInline(block, { compounds })}</p>`;
+      return renderNote(renderInline(block, { compounds }), block.link);
     default:
       return `<p>${renderInline(block, { compounds })}</p>`;
   }
@@ -35,7 +42,7 @@ function renderBlock(block: PdfBlock, compounds: ReadonlySet<string>): string {
 
 /** Writes the document's content as HTML elements, one on each line. */
 export function renderBlocks({ pages }: PdfDocument): string {
-  const all = pages.flatMap(({ blocks }) => blocks);
+  const all = linkNotes(pages).flatMap(({ blocks }) => blocks);
   const compounds = findCompounds(all.map(({ text }) => text));
   const joined = joinBlocks(all.filter(({ kind }) => !omitted.includes(kind)));
   const fullLine = measureFullLine(joined);
