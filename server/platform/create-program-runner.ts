@@ -8,7 +8,7 @@ import { waitForExit, type Exit } from "./wait-for-exit.ts";
 const damagedPdf =
   "The PDF could not be processed. It may be damaged or password-protected.";
 const damagedDocx =
-  "The Word file could not be processed. It may be damaged, password-protected or saved as Strict Open XML. Saving it again as a Word Document (.docx) may help.";
+  "The Word file could not be processed. It may be damaged or password-protected. Saving it again in Word as a Word Document (.docx) may help.";
 
 const isStopped = (signal: AbortSignal): boolean => signal.aborted;
 
@@ -22,9 +22,10 @@ function describeStop(signal: AbortSignal): Result<null> {
 }
 
 function describeFailure(program: string, exit: Exit): Result<null> {
+  const isDocx = program === "pandoc" || program === "prepare-docx";
   console.error(`${program}:`, exit.details);
   const missing = `${program} is not installed on the server.`;
-  const damaged = program === "pandoc" ? damagedDocx : damagedPdf;
+  const damaged = isDocx ? damagedDocx : damagedPdf;
   const message = exit.hasStarted ? damaged : missing;
   return { ok: false, failure: { code: "conversion-failed", message } };
 }

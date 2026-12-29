@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
+import { exposeText } from "./expose-text.ts";
 import { hasContent } from "./has-content.ts";
 import { removeUnsafeLinks } from "./remove-unsafe-links.ts";
+import { useTransitionalNames } from "./use-transitional-names.ts";
 
 test.each([
   "#note",
@@ -36,4 +38,51 @@ test.each([
   ["<p> \n</p>", false],
 ])("%j has content: %j", (html, expected) => {
   expect(hasContent(html)).toBe(expected);
+});
+
+const box = (content: string) => `<w:txbxContent>${content}</w:txbxContent>`;
+
+test("puts a text box after its paragraph, once", () => {
+  const inside = '<w:p w:x="1"><w:t>in</w:t></w:p>';
+  const both = `<mc:Choice>${box(inside)}</mc:Choice><mc:Fallback>${box(inside)}</mc:Fallback>`;
+  expect(exposeText(`<w:p><w:t>a</w:t>${both}<w:t>b</w:t></w:p><w:p/>`)).toBe(
+    `<w:p><w:t>a</w:t><mc:Choice></mc:Choice><mc:Fallback></mc:Fallback><w:t>b</w:t></w:p>${inside}<w:p/>`,
+  );
+});
+
+test("keeps an old text box, and one inside another", () => {
+  const inner = "<w:p>inner</w:p>";
+  const outer = `<w:p>outer${box(inner)}</w:p>`;
+  expect(exposeText(`<w:p>${box(outer)}</w:p>`)).toBe(
+    `<w:p></w:p><w:p>outer</w:p>${inner}`,
+  );
+});
+
+test("writes a reading after its text, and unwraps text direction", () => {
+  const run = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`;
+  const ruby = `<w:r><w:ruby><w:rubyPr/><w:rt>${run("かんじ")}</w:rt><w:rubyBase>${run("漢字")}</w:rubyBase></w:ruby></w:r>`;
+  const text = exposeText(`<w:p>${ruby}<w:bdo>${run("x")}</w:bdo></w:p>`);
+  expect(text.replace(/<[^>]*>/g, "")).toBe("漢字 (かんじ)x");
+  expect(text).not.toMatch(/<w:r>(?:(?!<\/w:r>).)*<w:r>/);
+});
+
+test("unwraps simple fields and custom XML", () => {
+  const xml =
+    '<w:customXml w:element="x"><w:p>Figure <w:fldSimple w:instr="IF a > b"><w:r>1</w:r></w:fldSimple></w:p></w:customXml>';
+  expect(exposeText(xml)).toBe("<w:p>Figure <w:r>1</w:r></w:p>");
+});
+
+test.each([
+  '<?xml version="1.0"?><w:pPr><w:p2/></w:pPr>text &lt;w:p&gt;',
+  "<!-- it's <w:p> --><a><![CDATA[<w:p>]]></a>",
+  "</w:p></w:txbxContent>",
+])("does not lose or invent anything in %j", (xml) => {
+  expect(exposeText(xml)).toBe(xml.replace("</w:txbxContent>", ""));
+});
+
+test("changes strict names in attributes only", () => {
+  const strict = "http://purl.oclc.org/ooxml/wordprocessingml/main";
+  expect(useTransitionalNames(`<a x="${strict}">${strict}</a>`)).toBe(
+    `<a x="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${strict}</a>`,
+  );
 });

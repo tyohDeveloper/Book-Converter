@@ -1,7 +1,7 @@
 import type { JobRequest } from "../../shared/job-request-schema.ts";
 import type { Result } from "../../shared/result.ts";
 import { nameOutput } from "../conversion/file-name/name-output.ts";
-import { planProgram } from "../conversion/plan-program.ts";
+import { planPrograms } from "../conversion/plan-programs.ts";
 import type { StoredFile } from "../session/session-state.ts";
 import type { Blobs, Draft } from "./ports.ts";
 import { storeDraft } from "./store-draft.ts";
@@ -73,9 +73,10 @@ export async function convertPdf(
   const path = `${directory}/output.${extension}`;
   const inputs = await lendInputs(blobs, job, directory);
   if (!inputs.ok) return inputs;
-  const plan = planProgram(operation, inputs.value, path);
-  const run = await programs.run(plan, directory, signal);
-  if (!run.ok) return run;
+  for (const plan of planPrograms(operation, inputs.value, path)) {
+    const run = await programs.run(plan, directory, signal);
+    if (!run.ok) return run;
+  }
   const draft = await readOutput(workspace, job, path);
   return draft.ok ? storeOutput(workspace, job, draft.value) : draft;
 }

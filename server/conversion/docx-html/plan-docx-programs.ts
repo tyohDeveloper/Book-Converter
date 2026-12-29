@@ -15,11 +15,19 @@ const pandocArgs = [
   "--wrap=none",
 ] as const;
 
-/** Plans the reading of one Word file into HTML content. */
-export function planPandoc(
+/** Plans the preparing of one Word file and its reading into HTML content. */
+export function planDocxPrograms(
   inputPaths: readonly string[],
   outputPath: string,
-): ProgramPlan {
-  const args = [...pandocArgs, `--output=${outputPath}`, ...inputPaths];
-  return { program: "pandoc", args, successCodes: [0] };
+): readonly ProgramPlan[] {
+  const prepared = `${outputPath}.docx`;
+  const args = [...pandocArgs, `--output=${outputPath}`, prepared];
+  return [
+    {
+      program: "prepare-docx",
+      args: [...inputPaths, prepared],
+      successCodes: [0],
+    },
+    { program: "pandoc", args, successCodes: [0] },
+  ];
 }

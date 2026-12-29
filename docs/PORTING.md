@@ -31,7 +31,7 @@ The previous version's output is worth a look only to find mistakes to avoid.
 | Combine PDFs, compress PDF                                      | Done; not yet tried on real books                                                                                  |
 | PDF to HTML                                                     | Text, headings, emphasis, joined paragraphs, linked footnotes and pictures done; the rest is in the plan (issue 5) |
 | HTML to EPUB                                                    | To do                                                                                                              |
-| DOCX to HTML                                                    | Done, except text in boxes and some fields; the rest is in the plan (issue 6)                                      |
+| DOCX to HTML                                                    | Done, except EMF and WMF pictures and uneven tables; known faults are in the plan (issue 6)                        |
 | EPUB to HTML                                                    | To do                                                                                                              |
 | HTML to DOCX                                                    | To do                                                                                                              |
 | HTML to PDF                                                     | To do; load the page without network access                                                                        |

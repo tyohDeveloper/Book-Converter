@@ -75,7 +75,7 @@
       "isolation": "out-of-process",
       "reviewPaths": [
         "server/platform/start-program.ts",
-        "server/conversion/docx-html/plan-pandoc.ts"
+        "server/conversion/docx-html/plan-docx-programs.ts"
       ]
     },
     {

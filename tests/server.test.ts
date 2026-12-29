@@ -319,6 +319,17 @@ describe("Word files", () => {
     expect(html).not.toContain("javascript:");
     expect(html).not.toContain("<script");
   });
+  test("keep text in text boxes, fields and custom XML", async () => {
+    const box = `<w:txbxContent>${paragraph("In a box.")}</w:txbxContent>`;
+    const { html } = await convert(
+      makeDocx(
+        `<w:p>${run("Figure ")}<w:fldSimple w:instr=" SEQ Figure ">${run("7")}</w:fldSimple><w:r><w:pict>${box}</w:pict></w:r></w:p><w:customXml w:element="x">${paragraph("Tagged.")}</w:customXml>`,
+      ),
+    );
+    expect(html).toMatch(
+      /<p>Figure 7<\/p>\s*<p>In a box\.<\/p>\s*<p>Tagged\.<\/p>/,
+    );
+  });
   test("say why when they are empty, damaged or not Word files", async () => {
     const empty = await convert(makeDocx("<w:p/>"));
     expect(empty.job?.message).toContain("nothing that can be converted");

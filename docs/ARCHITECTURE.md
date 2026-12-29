@@ -7,15 +7,15 @@ files in a temporary directory. It converts by running outside programs.
 
 `eslint.config.js` enforces this table. A file outside it fails lint.
 
-| Role             | Paths                                                                     |
-| ---------------- | ------------------------------------------------------------------------- |
-| VIEW             | `client/src/**/*.tsx`                                                     |
-| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows` |
-| STATE            | `server/session`                                                          |
-| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                    |
-| DATA             | `data`, `client/src/tokens.css`                                           |
-| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                    |
-| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `client/src/main.tsx`             |
+| Role             | Paths                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| VIEW             | `client/src/**/*.tsx`                                                                   |
+| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows`               |
+| STATE            | `server/session`                                                                        |
+| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                                  |
+| DATA             | `data`, `client/src/tokens.css`                                                         |
+| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                                  |
+| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `server/prepare-docx.ts`, `client/src/main.tsx` |
 
 There is no PURE-CORE, MODEL or REMOTE. Design tokens are the custom properties in
 `client/src/tokens.css`.
@@ -78,10 +78,13 @@ container work will add that.
 
 ## Word to HTML
 
-1. pandoc writes the content with its pictures inside it, through the template
+1. `server/prepare-docx.ts` rewrites the file so that pandoc finds all its text: text
+   boxes, simple fields, custom XML, readings above text, and "Strict Open XML" names.
+   It has the same limits as the PDF reader, and stops at 500 MB unpacked.
+2. pandoc writes the content with its pictures inside it, through the template
    `data/docx-content.template`. The template keeps the title, subtitle, author,
    date and abstract, which pandoc otherwise takes out of the text.
-2. `server/conversion/docx-html` removes links that are not to the page itself or to
+3. `server/conversion/docx-html` removes links that are not to the page itself or to
    web or mail addresses. The page around the content is the one PDFs get.
 
 ## Personal data
