@@ -3,7 +3,9 @@ import { z } from "zod";
 import acceptedLicenses from "../data/accepted-licenses.json" with { type: "json" };
 import fileKinds from "../data/file-kinds.json" with { type: "json" };
 import limits from "../data/limits.json" with { type: "json" };
+import testBooks from "../data/test-books.json" with { type: "json" };
 import { fileKindSchema } from "../shared/file-kind-schema.ts";
+import { testBooksSchema } from "./books/test-books-schema.ts";
 
 test("C-14 file kinds cover every kind once, with unique extensions", () => {
   const schema = z.strictObject({
@@ -37,4 +39,8 @@ test("C-14 each accepted license states its duties once", () => {
   });
   const ids = schema.parse(acceptedLicenses).licenses.map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+test("C-14 test books are named by address and hash", () => {
+  expect(testBooksSchema.parse(testBooks).books.length).toBeGreaterThan(0);
 });
