@@ -95,7 +95,8 @@ through, because its index is at the end; both programs need the whole file.
 ## Word to HTML
 
 1. `server/prepare-docx.ts` rewrites the file so that pandoc finds all its text: text
-   boxes, simple fields, custom XML, readings above text, and "Strict Open XML" names.
+   boxes, simple fields, custom XML, readings above text, table rows of unequal length,
+   and "Strict Open XML" names.
    It has the same limits as the PDF reader, and stops at 500 MB unpacked.
 2. pandoc writes the content with its pictures inside it, through the template
    `data/docx-content.template`. The template keeps the title, subtitle, author,
