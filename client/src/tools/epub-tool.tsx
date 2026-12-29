@@ -25,11 +25,9 @@ export function EpubTool({ selected, pictures, changes, isBusy }: Props) {
     <section aria-labelledby="epub-title">
       <h2 id="epub-title">Make an EPUB</h2>
       <p className="muted" id="epub-hint" data-testid="text-epub-hint">
-        Select one Word, PDF or HTML file above, and a JPEG or PNG picture too
-        if you want a cover. To check or correct the text first, convert it to
-        HTML and select that. Anything left blank comes from the file; the
-        author in a Word file may be the person who typed it. The language is
-        en, for English, if the file does not say.
+        Select one HTML file above, and a JPEG or PNG picture too if you want a
+        cover. Convert other files to HTML first. Anything left blank comes from
+        the HTML file; the language is en, for English, if it does not say.
       </p>
       <div className="row">
         {fields.map(({ name, label, maxLength }) => (

@@ -105,10 +105,10 @@ through, because its index is at the end; both programs need the whole file.
    web or mail addresses. The page around the content is the one PDFs get. The title,
    author and language come from the file's properties, if it has them.
 
-## EPUB
+## HTML to EPUB
 
-A PDF or Word file is first converted to HTML as above, in the job's directory. That
-page is not kept. A selected JPEG or PNG becomes the cover.
+This is the only way EPUBs are made: every other format is converted to HTML first, so
+that the page can be checked and corrected. A selected JPEG or PNG becomes the cover.
 
 1. `server/prepare-html.ts` reads the page as a browser would and removes scripts,
    forms, dead links and every address that would load something: only pictures

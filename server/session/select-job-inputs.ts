@@ -12,10 +12,7 @@ function chooseWanted(operation: JobRequest["operation"]): Wanted {
   if (operation === "docx-to-html")
     return { kinds: ["docx"], label: "a Word file (.docx)" };
   if (operation === "make-epub")
-    return {
-      kinds: ["html", "xhtml", "docx", "pdf"],
-      label: "an HTML, Word or PDF file",
-    };
+    return { kinds: ["html", "xhtml"], label: "an HTML file" };
   return { kinds: ["pdf"], label: "a PDF" };
 }
 

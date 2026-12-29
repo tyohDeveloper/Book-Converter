@@ -118,7 +118,9 @@ describe("jobs", () => {
     };
     const make = { operation: "make-epub", ...page } as const;
     expect(codeOf(selectJobInputs(state, make))).toBe("ok");
-    expect(codeOf(selectJobInputs(state, { ...make, fileId: "a" }))).toBe("ok");
+    expect(codeOf(selectJobInputs(state, { ...make, fileId: "a" }))).toBe(
+      "unsupported-file",
+    );
     expect(codeOf(selectJobInputs(state, { ...make, coverId: "a" }))).toBe(
       "unsupported-file",
     );

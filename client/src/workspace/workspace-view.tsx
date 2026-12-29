@@ -24,9 +24,7 @@ export function WorkspaceView({ session, show }: Props) {
   const selected = chosen.flatMap((id) => files.filter((f) => f.id === id));
   const pdfs = selected.filter(({ kind }) => kind === "pdf");
   const wordFiles = selected.filter(({ kind }) => kind === "docx");
-  const books = selected.filter(({ kind }) =>
-    /^(?:pdf|docx|x?html)$/.test(kind),
-  );
+  const pages = selected.filter(({ kind }) => /html$/.test(kind));
   const pictures = selected.filter(({ kind }) => /^(?:jpeg|png)$/.test(kind));
   const isBusy = changes.busy !== "" || job?.status === "running";
   return (
@@ -60,7 +58,7 @@ export function WorkspaceView({ session, show }: Props) {
         </ul>
       </section>
       <EpubTool
-        selected={books}
+        selected={pages}
         pictures={pictures}
         changes={changes}
         isBusy={isBusy}
