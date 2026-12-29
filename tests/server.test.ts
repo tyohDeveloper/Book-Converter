@@ -92,6 +92,7 @@ describe("scope-routes (C-10)", () => {
     ["GET", "storage"],
     ["POST", "cleanup"],
     ["POST", "files?a.pdf"],
+    ["POST", "shrink?a.pdf"],
     ["GET", "files/x"],
     ["PATCH", "files/x"],
     ["DELETE", "files/x"],
@@ -173,7 +174,42 @@ describe("jobs", () => {
     const { stdout } = await run("qpdf", ["--show-npages", path]);
     expect(stdout.trim()).toBe("3");
   });
-  test("Ghostscript output is kept only when it is smaller", async () => {
+  test("a PDF is shrunk without being kept", async () => {
+    const pdf = makePdf(600);
+    expect(pdf.length).toBeGreaterThan(20_000);
+    await server.call("POST", "shrink?Big.pdf", pdf);
+    const { files, job } = await server.finishJob();
+    expect(job?.message).toMatch(
+      /^Created Big-compressed\.pdf, \d+% smaller\.$/,
+    );
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatchObject({ kind: "pdf", origin: "output" });
+    expect(files[0]?.bytes).toBeLessThan(pdf.length);
+    expect(await filesOnDisk()).toBe(1);
+    const response = await server.call("GET", `files/${files[0]?.id ?? ""}`);
+    const path = join(server.root, "check.pdf");
+    await writeFile(path, Buffer.from(await response.arrayBuffer()));
+    const { stdout } = await run("qpdf", ["--show-npages", path]);
+    expect(stdout.trim()).toBe("600");
+  });
+  test("a refused, failed or cancelled PDF leaves nothing behind", async () => {
+    const shrink = (name: string, content: Buffer) =>
+      server.call("POST", `shrink?${name}`, content);
+    expect((await shrink("a.css", Buffer.from("a"))).status).toBe(415);
+    expect((await shrink("a.pdf", Buffer.from("no"))).status).toBe(415);
+    expect((await shrink("a.pdf", Buffer.alloc(200_001))).status).toBe(413);
+    expect(await filesOnDisk()).toBe(0);
+    await shrink("a.pdf", Buffer.from("%PDF-1.4 broken"));
+    expect((await server.finishJob()).job?.status).toBe("failed");
+    expect(await filesOnDisk()).toBe(0);
+    await restart(endless);
+    expect((await shrink("a.pdf", makePdf(1))).status).toBe(200);
+    expect((await shrink("b.pdf", makePdf(2))).status).toBe(409);
+    expect(await filesOnDisk()).toBe(1);
+    await server.call("DELETE", "job");
+    expect(await filesOnDisk()).toBe(0);
+  });
+  test("a shrunken PDF is kept only when it is smaller", async () => {
     const { files } = await server.view(upload("a.pdf", makePdf(1)));
     const request = { operation: "compress", fileId: files[0]?.id };
     await server.call("POST", "job", request);

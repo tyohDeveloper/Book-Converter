@@ -87,6 +87,27 @@ test("converts one PDF to HTML", async ({ page }) => {
   await cleanUp(page);
 });
 
+test("shrinks a PDF from its own picker, or a selected one", async ({
+  page,
+}) => {
+  await open(page);
+  const picker = page.getByTestId("input-shrink-file");
+  await picker.setInputFiles(pdf("Large.pdf", 600));
+  const status = page.getByTestId("display-job-status");
+  await expect(status).toContainText("Created Large-compressed.pdf");
+  const list = page.getByTestId("panel-files-list");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expectAccessible(page);
+  await page
+    .getByTestId("input-files-upload")
+    .setInputFiles(pdf("Kept.pdf", 600));
+  await expect(page.getByTestId("button-shrink-selected")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Kept/ }).check();
+  await page.getByTestId("button-shrink-selected").click();
+  await expect(status).toContainText("Created Kept-compressed.pdf");
+  await cleanUp(page);
+});
+
 test("converts one Word file to HTML", async ({ page }) => {
   await open(page);
   const body = "<w:p><w:r><w:t>A short book.</w:t></w:r></w:p>";

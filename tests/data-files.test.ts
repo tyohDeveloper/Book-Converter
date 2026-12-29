@@ -28,6 +28,7 @@ test("C-14 file kinds cover every kind once, with unique extensions", () => {
 
 test("C-14 a file always fits in a session", () => {
   expect(limits.schemaVersion).toBe(1);
+  expect(limits.maxShrinkBytes).toBeGreaterThanOrEqual(limits.maxFileBytes);
   expect(limits.maxFileBytes).toBeLessThanOrEqual(limits.maxSessionBytes);
 });
 

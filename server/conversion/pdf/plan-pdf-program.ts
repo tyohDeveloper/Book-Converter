@@ -7,24 +7,12 @@ export type ProgramPlan = Readonly<{
   successCodes: readonly number[];
 }>;
 
-const compressionArgs = [
-  "-sDEVICE=pdfwrite",
-  "-dSAFER",
-  "-dPDFSETTINGS=/ebook",
-  "-dNOPAUSE",
-  "-dQUIET",
-  "-dBATCH",
-  "-dSubsetFonts=true",
-  "-dEmbedAllFonts=true",
-  "-dDetectDuplicateImages=true",
-] as const;
-
 // With an explicit range, qpdf says why it cannot open a file.
 const toRange = (path: string) => [`--file=${path}`, "--range=1-z"];
 
 /** Chooses the program and arguments for a job that reads PDFs. */
 export function planPdfProgram(
-  operation: Exclude<JobRequest["operation"], "docx-to-html">,
+  operation: Exclude<JobRequest["operation"], "docx-to-html" | "compress">,
   inputPaths: readonly string[],
   outputPath: string,
 ): ProgramPlan {
@@ -34,11 +22,6 @@ export function planPdfProgram(
       const args = ["--empty", "--pages", ...pages, "--", outputPath];
       // qpdf exits with 3 when it repaired something and still wrote the file.
       return { program: "qpdf", args, successCodes: [0, 3] };
-    }
-    case "compress": {
-      const output = `-sOutputFile=${outputPath}`;
-      const args = [...compressionArgs, output, ...inputPaths];
-      return { program: "gs", args, successCodes: [0] };
     }
     case "pdf-to-html": {
       const args = [...inputPaths, outputPath];

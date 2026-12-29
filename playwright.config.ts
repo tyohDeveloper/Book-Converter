@@ -1,6 +1,10 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = "5199";
+// Ubuntu's security profile stops Ghostscript from working outside /tmp.
+const temporary = join(tmpdir(), "book-converter-browser-test");
 
 const config = defineConfig({
   testDir: "tests/browser",
@@ -14,7 +18,7 @@ const config = defineConfig({
   webServer: {
     command: "node server/main.ts",
     port: Number(port),
-    env: { PORT: port, BOOK_CONVERTER_TEMP: "test-results/temporary" },
+    env: { PORT: port, BOOK_CONVERTER_TEMP: temporary },
   },
 });
 

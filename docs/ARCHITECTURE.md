@@ -47,7 +47,8 @@ configured temporary directory:
 - `<session>/files/<sha256>`: content, stored once however often it is uploaded.
 - `<session>/work/<id>/`: one job's working directory, removed when the job ends.
   Input files appear in it as links ending in `.pdf`, the only PDF names that
-  Ubuntu's security profile lets qpdf open.
+  Ubuntu's security profile lets qpdf open. A PDF sent only to be shrunk is written
+  here and nowhere else.
 
 The directory is emptied when the server starts, after it has taken its port, so a
 second copy cannot delete a running copy's files. "Clean up files" cancels the job
@@ -57,7 +58,7 @@ and empties it. `data/limits.json` holds the size and time limits.
 
 ## Outside programs
 
-qpdf combines, Ghostscript compresses and pandoc reads Word files.
+qpdf combines and repacks PDFs, Ghostscript redraws them and pandoc reads Word files.
 `server/read-pdf.ts` reads a PDF for conversion to HTML; it is started as a program
 too, so a PDF that hangs or crashes it cannot stop the server.
 
@@ -68,6 +69,17 @@ PDF reader runs PDFium as WebAssembly, under Node's permission model: it can rea
 only its own code and the job's directory, and has no network. The operating system
 does not confine qpdf, Ghostscript and pandoc further on every platform; the
 container work will add that.
+
+## Shrinking a PDF
+
+1. qpdf repacks the file without loss. Ghostscript writes it again with pictures at
+   150 dots per inch. Neither is always better: Ghostscript made plain-text books
+   larger, and a scan stored as JPEG 2000 twelve times larger.
+2. The lossless copy is used unless Ghostscript's is at least a tenth smaller. If
+   neither is smaller than the original, nothing is stored.
+
+Ghostscript turns form fields into plain text. A PDF cannot be shrunk as it streams
+through, because its index is at the end; both programs need the whole file.
 
 ## PDF to HTML
 
