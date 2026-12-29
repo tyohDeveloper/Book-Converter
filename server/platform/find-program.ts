@@ -5,6 +5,11 @@ import type { ProgramPlan } from "../conversion/pdf/plan-pdf-program.ts";
 type Command = Readonly<{ path: string; args: readonly string[] }>;
 
 const root = join(import.meta.dirname, "../..");
+const ownPrograms: readonly string[] = [
+  "read-pdf",
+  "prepare-docx",
+  "prepare-html",
+];
 const readable = ["server", "node_modules", "package.json"];
 
 /**
@@ -12,13 +17,12 @@ const readable = ["server", "node_modules", "package.json"];
  * permissions cut to their code and the work directory: no network, no other files.
  */
 export function findProgram(plan: ProgramPlan, workDirectory: string): Command {
-  if (plan.program === "pandoc") {
+  if (plan.args.includes("--from=docx")) {
     const template = `--template=${join(root, "data/docx-content.template")}`;
     return { path: "pandoc", args: [...plan.args, template] };
   }
-  if (plan.program !== "read-pdf" && plan.program !== "prepare-docx") {
+  if (!ownPrograms.includes(plan.program))
     return { path: plan.program, args: plan.args };
-  }
   const args = [
     "--permission",
     ...readable.map((path) => `--allow-fs-read=${join(root, path)}`),

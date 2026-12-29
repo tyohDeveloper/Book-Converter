@@ -3,6 +3,7 @@
   "entry": [
     "server/read-pdf.ts",
     "server/prepare-docx.ts",
+    "server/prepare-html.ts",
     "client/src/main.tsx",
     "scripts/*.mjs"
   ],

@@ -3,13 +3,22 @@ import type { Result } from "../../shared/result.ts";
 import { findFile } from "./find-file.ts";
 import type { SessionState, StoredFile } from "./session-state.ts";
 
-function requireKind(
-  file: StoredFile,
-  kind: "pdf" | "docx",
-): Result<StoredFile> {
-  if (file.kind === kind) return { ok: true, value: file };
-  const wanted = kind === "pdf" ? "PDF" : "Word file (.docx)";
-  const message = `${file.name} is not a ${wanted}.`;
+type Wanted = Readonly<{
+  kinds: readonly StoredFile["kind"][];
+  label: string;
+}>;
+
+function chooseWanted(operation: JobRequest["operation"]): Wanted {
+  if (operation === "docx-to-html")
+    return { kinds: ["docx"], label: "a Word file (.docx)" };
+  if (operation === "html-to-epub")
+    return { kinds: ["html", "xhtml"], label: "an HTML file" };
+  return { kinds: ["pdf"], label: "a PDF" };
+}
+
+function requireKind(file: StoredFile, wanted: Wanted): Result<StoredFile> {
+  if (wanted.kinds.includes(file.kind)) return { ok: true, value: file };
+  const message = `${file.name} is not ${wanted.label}.`;
   return { ok: false, failure: { code: "unsupported-file", message } };
 }
 
@@ -20,11 +29,11 @@ export function selectJobInputs(
 ): Result<readonly StoredFile[]> {
   const ids =
     request.operation === "combine" ? request.fileIds : [request.fileId];
-  const kind = request.operation === "docx-to-html" ? "docx" : "pdf";
+  const wanted = chooseWanted(request.operation);
   const inputs: StoredFile[] = [];
   for (const id of ids) {
     const found = findFile(state, id);
-    const input = found.ok ? requireKind(found.value, kind) : found;
+    const input = found.ok ? requireKind(found.value, wanted) : found;
     if (!input.ok) return input;
     inputs.push(input.value);
   }

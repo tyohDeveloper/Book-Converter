@@ -109,6 +109,12 @@ describe("jobs", () => {
     expect(chosen.ok && chosen.value.map(({ id }) => id)).toEqual(["b", "a"]);
     expect(codeOf(select(["a", "c"]))).toBe("unsupported-file");
     expect(codeOf(select(["a", "z"]))).toBe("not-found");
+    const page = { fileId: "c", title: "", author: "", language: "" };
+    const make = { operation: "html-to-epub", ...page } as const;
+    expect(codeOf(selectJobInputs(state, make))).toBe("ok");
+    expect(codeOf(selectJobInputs(state, { ...make, fileId: "a" }))).toBe(
+      "unsupported-file",
+    );
     const compress = { operation: "compress", fileId: "a" } as const;
     expect(codeOf(selectJobInputs(state, compress))).toBe("ok");
   });
