@@ -22,9 +22,10 @@ export function EpubTool({ selected, changes, isBusy }: Props) {
     <section aria-labelledby="epub-title">
       <h2 id="epub-title">Make an EPUB</h2>
       <p className="muted" id="epub-hint" data-testid="text-epub-hint">
-        Select one HTML file above. Convert a PDF or Word file to HTML first. A
-        blank title or language comes from the file. The language is en, for
-        English, if the file does not say.
+        Select one Word, PDF or HTML file above. To check or correct the text
+        first, convert it to HTML and select that. A blank title or language
+        comes from the file. The language is en, for English, if the file does
+        not say.
       </p>
       <div className="row">
         {fields.map(({ name, label, maxLength }) => (
@@ -52,7 +53,7 @@ export function EpubTool({ selected, changes, isBusy }: Props) {
           onClick={() => {
             if (only)
               void changes.startJob({
-                operation: "html-to-epub",
+                operation: "make-epub",
                 fileId: only.id,
                 ...details,
               });

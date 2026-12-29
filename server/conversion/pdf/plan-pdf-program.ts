@@ -15,7 +15,7 @@ const toRange = (path: string) => [`--file=${path}`, "--range=1-z"];
 export function planPdfProgram(
   operation: Exclude<
     JobRequest["operation"],
-    "docx-to-html" | "html-to-epub" | "compress"
+    "docx-to-html" | "make-epub" | "compress"
   >,
   inputPaths: readonly string[],
   outputPath: string,

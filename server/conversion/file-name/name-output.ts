@@ -5,7 +5,7 @@ import { cleanFileName } from "./clean-file-name.ts";
 export function nameOutput(request: JobRequest, firstInput: string): string {
   const base = firstInput.replace(/\.(?:pdf|docx|x?html?)$/i, "");
   if (request.operation === "compress") return `${base}-compressed.pdf`;
-  if (request.operation === "html-to-epub") return `${base}.epub`;
+  if (request.operation === "make-epub") return `${base}.epub`;
   if (request.operation !== "combine") return `${base}.html`;
   const name = cleanFileName(request.name);
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;

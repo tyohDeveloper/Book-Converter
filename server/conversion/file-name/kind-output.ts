@@ -4,6 +4,6 @@ import type { JobRequest } from "../../../shared/job-request-schema.ts";
 export function kindOutput(
   operation: JobRequest["operation"],
 ): "html" | "epub" | "pdf" {
-  if (operation === "html-to-epub") return "epub";
+  if (operation === "make-epub") return "epub";
   return operation.endsWith("-to-html") ? "html" : "pdf";
 }

@@ -11,7 +11,7 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("docx-to-html"), fileId: z.uuid() }),
   // An empty value means "use what the file says".
   z.object({
-    operation: z.literal("html-to-epub"),
+    operation: z.literal("make-epub"),
     fileId: z.uuid(),
     title: z.string().trim().max(500),
     author: z.string().trim().max(500),

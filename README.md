@@ -1,9 +1,8 @@
 # Book Converter
 
 Combines and shrinks PDFs, converts PDF and Word files to HTML, and makes EPUBs
-from HTML, in a web page
-backed by a small server. More conversions are being moved from the previous version;
-see docs/PORTING.md.
+from all three, in a web page backed by a small server. More conversions are being
+moved from the previous version; see docs/PORTING.md.
 
 One person uses it at a time. A second window is told it is in use and can take
 over.

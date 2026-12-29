@@ -416,10 +416,10 @@ describe("Word files", () => {
 });
 
 describe("EPUBs", () => {
-  const convert = async (name: string, page: string, details = {}) => {
+  const convert = async (name: string, page: string | Buffer, details = {}) => {
     const { files } = await server.view(upload(name, Buffer.from(page)));
     const blank = { title: "", author: "", language: "" };
-    const request = { operation: "html-to-epub", fileId: files[0]?.id };
+    const request = { operation: "make-epub", fileId: files[0]?.id };
     await server.call("POST", "job", { ...request, ...blank, ...details });
     const { files: after, job } = await server.finishJob();
     const output = after.find(({ origin }) => origin === "output");
@@ -449,6 +449,28 @@ describe("EPUBs", () => {
     expect(read("text/ch003.xhtml")).toMatch(/<img[^>]*alt="Dot"/);
     expect(read("media/file0.png")).toBe("png");
   });
+  test("come straight from Word and PDF files", async () => {
+    const heading =
+      '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>One</w:t></w:r></w:p>';
+    const word = await convert("Word.docx", makeDocx(heading));
+    expect(word.job?.message).toBe("Created Word.epub.");
+    expect(word.read("content.opf")).toContain("Word</dc:title>");
+    expect(word.read("text/ch001.xhtml")).toContain("One</h1>");
+    await server.call("POST", "cleanup", {});
+    const text = [{ text: "A short book.", x: 40, y: 440 }];
+    const pdf = await convert("Scan.pdf", makeTextPdf([text]));
+    expect(pdf.job?.message).toBe("Created Scan.epub.");
+    expect(pdf.read("text/ch001.xhtml")).toContain("A short book.");
+    const { files } = await server.view(server.call("GET", "session"));
+    expect(files.map(({ name }) => name)).toEqual(["Scan.pdf", "Scan.epub"]);
+  });
+  test("say why a PDF without text cannot be one", async () => {
+    const { files } = await server.view(upload("scan.pdf", makePdf(1)));
+    const details = { title: "", author: "", language: "" };
+    const request = { operation: "make-epub", fileId: files[0]?.id };
+    await server.call("POST", "job", { ...request, ...details });
+    expect((await server.finishJob()).job?.message).toContain("scan");
+  });
   test("never take in files from the server, and say what is missing", async () => {
     const secret = join(server.root, "secret.png");
     await writeFile(secret, "secret");
@@ -459,15 +481,15 @@ describe("EPUBs", () => {
     expect(job?.message).toContain("Created a.epub. 1 picture was left out");
     expect(names.filter((name) => name.includes("media"))).toEqual([]);
   });
-  test("need an HTML file and a possible language", async () => {
-    const { files } = await server.view(upload("a.pdf", makePdf(1)));
-    const request = { operation: "html-to-epub", fileId: files[0]?.id };
+  test("need a book and a possible language", async () => {
+    const { files } = await server.view(upload("a.css", Buffer.from("a")));
+    const request = { operation: "make-epub", fileId: files[0]?.id };
     const details = { title: "", author: "", language: "" };
     const refused = await server.call("POST", "job", {
       ...request,
       ...details,
     });
-    expect(await refused.text()).toContain("not an HTML file");
+    expect(await refused.text()).toContain("not an HTML, Word or PDF file");
     const bad = { ...request, ...details, language: "English!" };
     expect((await server.call("POST", "job", bad)).status).toBe(400);
   });
