@@ -7,18 +7,27 @@ const isMark = (node: Tree.ChildNode): node is Tree.Element =>
   node.childNodes.length === 0 &&
   node.attrs.some(({ name }) => name === "id");
 
+const readId = ({ attrs }: Tree.Element) =>
+  attrs.find(({ name }) => name === "id");
+
 /**
  * Makes a heading fit for the table of contents. One without text becomes a
  * plain block. An empty link target inside one is not allowed there, so the
- * heading takes over its identifier.
+ * heading takes over its identifier. If it has one already, the target goes
+ * after it, in a block of its own.
  */
-export function cleanHeading(heading: Tree.Element): Tree.Element {
+export function cleanHeading(heading: Tree.Element): Tree.Element[] {
   if (readText(heading.childNodes).trim() === "")
-    return { ...heading, tagName: "div", nodeName: "div" };
+    return [{ ...heading, tagName: "div", nodeName: "div" }];
   const childNodes = heading.childNodes.filter((node) => !isMark(node));
-  const id = [heading, ...heading.childNodes.filter(isMark)]
-    .flatMap(({ attrs }) => attrs)
-    .find(({ name }) => name === "id");
+  const [id, ...targets] = [heading, ...heading.childNodes.filter(isMark)]
+    .map(readId)
+    .filter((attribute) => attribute !== undefined);
   const others = heading.attrs.filter(({ name }) => name !== "id");
-  return { ...heading, attrs: id ? [...others, id] : others, childNodes };
+  const whole = { ...heading, attrs: id ? [...others, id] : others };
+  const block = { ...heading, tagName: "div", nodeName: "div", childNodes: [] };
+  return [
+    { ...whole, childNodes },
+    ...targets.map((target) => ({ ...block, attrs: [target] })),
+  ];
 }

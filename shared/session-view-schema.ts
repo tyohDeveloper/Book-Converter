@@ -19,6 +19,7 @@ const jobViewSchema = z
       "compress",
       "pdf-to-html",
       "docx-to-html",
+      "epub-to-html",
       "make-epub",
     ]),
     status: z.enum(["running", "succeeded", "failed", "cancelled"]),

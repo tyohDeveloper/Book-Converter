@@ -7,15 +7,15 @@ files in a temporary directory. It converts by running outside programs.
 
 `eslint.config.js` enforces this table. A file outside it fails lint.
 
-| Role             | Paths                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| VIEW             | `client/src/**/*.tsx`                                                                                             |
-| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows`                                         |
-| STATE            | `server/session`                                                                                                  |
-| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                                                            |
-| DATA             | `data`, `client/src/tokens.css`                                                                                   |
-| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                                                            |
-| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `server/prepare-docx.ts`, `server/prepare-html.ts`, `client/src/main.tsx` |
+| Role             | Paths                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| VIEW             | `client/src/**/*.tsx`                                                                                                                       |
+| CONTROLLER       | `client/src/api`, `client/src/session`, `server/http`, `server/workflows`                                                                   |
+| STATE            | `server/session`                                                                                                                            |
+| PURE             | `server/conversion`, `shared`, `client/src/files/*.ts`                                                                                      |
+| DATA             | `data`, `client/src/tokens.css`                                                                                                             |
+| PLATFORM-AMBIENT | `server/platform`, `client/src/session/session-key.ts`                                                                                      |
+| Entry points     | `server/main.ts`, `server/read-pdf.ts`, `server/prepare-docx.ts`, `server/prepare-html.ts`, `server/prepare-epub.ts`, `client/src/main.tsx` |
 
 There is no PURE-CORE, MODEL or REMOTE. Design tokens are the custom properties in
 `client/src/tokens.css`.
@@ -104,6 +104,20 @@ through, because its index is at the end; both programs need the whole file.
 3. `server/conversion/docx-html` removes links that are not to the page itself or to
    web or mail addresses. The page around the content is the one PDFs get. The title,
    author and language come from the file's properties, if it has them.
+
+## EPUB to HTML
+
+`server/prepare-epub.ts` reads the book's text files in reading order and puts each in a
+section of one page, with the pictures inside it. It has the same limits as the Word
+program. pandoc can do this too, but it left links that go nowhere and dropped the
+table of contents in sample books.
+
+1. An identifier that two text files share gets the section's name in front of it, and
+   links between the files become links inside the page.
+2. The page is cleaned as in "HTML to EPUB": scripts, forms, sound and video go.
+3. The title, author and language come from the book. Its styles and fonts are not kept.
+
+A copy-protected book is recognized and refused.
 
 ## HTML to EPUB
 

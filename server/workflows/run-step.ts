@@ -2,6 +2,7 @@ import type { JobRequest } from "../../shared/job-request-schema.ts";
 import type { Result } from "../../shared/result.ts";
 import { planPrograms } from "../conversion/plan-programs.ts";
 import type { Draft } from "./ports.ts";
+import { readEpubPage } from "./read-epub-page.ts";
 import { readSmallerDraft } from "./read-smaller-draft.ts";
 import type { Workspace } from "./workspace.ts";
 import { writeDocxHtml } from "./write-docx-html.ts";
@@ -25,6 +26,8 @@ function readOutput(
     return writeHtml(workspace, name, outputPath);
   if (operation === "docx-to-html")
     return writeDocxHtml(workspace, name, outputPath);
+  if (operation === "epub-to-html")
+    return readEpubPage(workspace.blobs, outputPath);
   if (operation === "compress")
     return readSmallerDraft(workspace.blobs, outputPath);
   return workspace.blobs.readDraft(outputPath);

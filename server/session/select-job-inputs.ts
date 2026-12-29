@@ -11,6 +11,8 @@ type Wanted = Readonly<{
 function chooseWanted(operation: JobRequest["operation"]): Wanted {
   if (operation === "docx-to-html")
     return { kinds: ["docx"], label: "a Word file (.docx)" };
+  if (operation === "epub-to-html")
+    return { kinds: ["epub"], label: "an EPUB" };
   if (operation === "make-epub")
     return { kinds: ["html", "xhtml"], label: "an HTML file" };
   return { kinds: ["pdf"], label: "a PDF" };

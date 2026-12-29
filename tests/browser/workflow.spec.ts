@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { makeDocx } from "../make-docx.ts";
+import { makeEpub } from "../make-epub.ts";
 import { makePdf } from "../make-pdf.ts";
 import { makeTextPdf } from "../make-text-pdf.ts";
 
@@ -148,6 +149,23 @@ test("turns a Word file into HTML, and that into an EPUB", async ({ page }) => {
     "Created Short.epub with title “A Short Book” and author “A. Writer”.",
   );
   await expectUniqueIds(page);
+  await cleanUp(page);
+});
+
+test("turns an EPUB into HTML", async ({ page }) => {
+  await open(page);
+  await page.getByTestId("input-files-upload").setInputFiles({
+    name: "Book.epub",
+    mimeType: "application/epub+zip",
+    buffer: makeEpub({}),
+  });
+  await expect(page.getByTestId("button-epub-html")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Book.epub/ }).check();
+  await page.getByTestId("button-epub-html").click();
+  await expect(page.getByTestId("display-job-status")).toContainText(
+    "Created Book.html with title “Life & Times”",
+  );
+  await expectAccessible(page);
   await cleanUp(page);
 });
 

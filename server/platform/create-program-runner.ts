@@ -10,6 +10,7 @@ const damagedPdf =
   "The PDF could not be processed. It may be damaged or password-protected.";
 const damagedDocx =
   "The Word file could not be processed. It may be damaged or password-protected. Saving it again in Word as a Word Document (.docx) may help.";
+const damagedEpub = "The EPUB could not be processed. It may be damaged.";
 const damagedHtml = "The HTML file could not be turned into an EPUB.";
 
 const isStopped = (signal: AbortSignal): boolean => signal.aborted;
@@ -26,6 +27,7 @@ function describeStop(signal: AbortSignal): Result<null> {
 function describeDamage({ program, args }: ProgramPlan): string {
   if (program === "prepare-html" || args.includes("--from=html"))
     return damagedHtml;
+  if (program === "prepare-epub") return damagedEpub;
   const isDocx = program === "pandoc" || program === "prepare-docx";
   return isDocx ? damagedDocx : damagedPdf;
 }
