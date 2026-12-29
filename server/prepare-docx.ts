@@ -20,6 +20,7 @@ const parts = unzipSync(await readFile(input), {
   },
 });
 const prepared = Object.entries(parts).map(([name, content]) => {
+  // bug: word-emf-wmf-pictures
   if (!/\.(?:xml|rels)$/i.test(name)) return [name, content] as const;
   const text = exposeText(useTransitionalNames(strFromU8(content)));
   return [name, strToU8(text)] as const;

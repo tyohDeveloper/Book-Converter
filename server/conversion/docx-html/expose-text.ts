@@ -108,6 +108,7 @@ const handlers: ReadonlyMap<string, Handler> = new Map<string, Handler>([
   ["/w:bdo", ignore],
   ["w:customXml", ignore],
   ["/w:customXml", ignore],
+  // bug: word-field-link-address
   ["w:fldSimple", ignore],
   ["/w:fldSimple", ignore],
 ]);

@@ -11,5 +11,7 @@ docs/CODING-STANDARDS.md, docs/EXCEPTIONS.md, docs/adr/, STANDARDS-ADOPTION.json
 - Run outside programs only through the `Programs` port.
 - When porting a conversion, follow docs/PORTING.md.
 - Checkpoint substantial plans in GitHub. Keep commits and pull requests small and single-purpose.
+- Track a bug that is found but not fixed as a GitHub issue. Where its place in the code is
+  known, mark it `// bug: <name>`; the issue gives the name and file. Remove the marker with the bug.
 - Record each fact once and refer to it by name.
 - Reviews do not authorize changes. Propose rule changes in the standards hub, not here.

@@ -26,6 +26,7 @@ function describeFailure(program: string, exit: Exit): Result<null> {
   console.error(`${program}:`, exit.details);
   const missing = `${program} is not installed on the server.`;
   const damaged = isDocx ? damagedDocx : damagedPdf;
+  // bug: shrink-misleading-error
   const message = exit.hasStarted ? damaged : missing;
   return { ok: false, failure: { code: "conversion-failed", message } };
 }
