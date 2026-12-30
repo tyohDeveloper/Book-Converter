@@ -561,6 +561,7 @@ describe("EPUBs to read", () => {
     expect(html).toContain("<title>Life &amp; Times</title>");
     expect(html).toMatch(/Première[^]*href="#two"[^]*id="two"/);
     expect(html).toContain('src="data:image/png;base64,cG5n"');
+    expect(html).toContain('<p class="said"><i>');
   });
   test("say why when they are copy-protected or damaged", async () => {
     const encryption =

@@ -4,6 +4,7 @@ import { isProtected } from "./is-protected.ts";
 import { joinChapters } from "./join-chapters.ts";
 import { readChapter } from "./read-chapter.ts";
 import { readPackage } from "./read-package.ts";
+import { styleChapter } from "./style-chapter.ts";
 
 const picture = "data:image/png;base64,AAAA";
 const join = (...bodies: readonly string[]) =>
@@ -92,5 +93,69 @@ describe("what a page cannot hold as it is", () => {
     const body = '<img src="/etc/passwd" alt="A cat"/><img src="http://e/x"/>';
     expect(join(body)).toMatchObject({ missingPictures: 2 });
     expect(joinOne(body)).toBe("A cat");
+  });
+});
+
+describe("emphasis from a book's styles", () => {
+  const css = `
+    .i { font-style: italic } .b { font-weight: 700 } .sc { font-variant: small-caps }
+    .n, em.n { font-style: normal } h2 { font-weight: normal }
+    .q p { font: italic 1em serif } .q > .r { font-style: normal }
+    .x { font-style: italic !important } p.x { font-style: normal }
+    .i:first-line { font-weight: bold } @media print { p { font-weight: bold } }
+    { broken`;
+  const style = (body: string) => {
+    const page = `<html><head><style>.own{}</style></head><body>${body}</body></html>`;
+    const chapter = styleChapter(readChapter(page, "a.xhtml", 0), [css]);
+    return joinChapters([chapter], {}, "en")
+      .html.replace(/^<section[^>]*>\n/, "")
+      .replace(/\n<\/section>$/, "");
+  };
+  test.each([
+    [
+      '<p>a <span class="i">b</span></p>',
+      '<p>a <span class="i"><i>b</i></span></p>',
+    ],
+    ['<p class="i b">a<br>b</p>', '<p class="i b"><i><b>a<br>b</b></i></p>'],
+    [
+      '<p class="sc">a</p>',
+      '<p class="sc"><span class="smallcaps">a</span></p>',
+    ],
+    [
+      '<div class="i">a<p>b</p> </div>',
+      '<div class="i"><i>a</i><p><i>b</i></p> </div>',
+    ],
+    [
+      '<div class="i"><p class="n">a</p></div>',
+      '<div class="i"><p class="n">a</p></div>',
+    ],
+    ['<p><em class="i">a</em></p>', '<p><em class="i">a</em></p>'],
+    [
+      '<p><em class="n">a</em></p>',
+      '<p><em class="n" style="font-style: normal">a</em></p>',
+    ],
+    ["<h2>a</h2>", "<h2>a</h2>"],
+    [
+      '<div class="q"><p>a</p><p class="r">b</p></div>',
+      '<div class="q"><p><i>a</i></p><p class="r">b</p></div>',
+    ],
+    ['<p class="x">a</p>', '<p class="x"><i>a</i></p>'],
+    [
+      '<p style="font-style: italic">a</p>',
+      '<p style="font-style: italic"><i>a</i></p>',
+    ],
+    [
+      '<p class="i"><img alt="" src="data:image/png;base64,AAAA"></p>',
+      '<p class="i"><img alt="" src="data:image/png;base64,AAAA"></p>',
+    ],
+  ])("%s", (body, expected) => {
+    expect(style(body)).toBe(expected);
+  });
+  test("style sheets apply in the order of the page, but not those for print", () => {
+    const page = `<html><head><link rel="stylesheet" href="../s/a.css"/><style>p{}</style><link rel="stylesheet" media="print" href="p.css"/></head></html>`;
+    expect(readChapter(page, "t/a.xhtml", 0).sheets).toEqual([
+      { css: "", path: "s/a.css" },
+      { css: "p{}", path: "" },
+    ]);
   });
 });

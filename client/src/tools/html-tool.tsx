@@ -19,8 +19,8 @@ export function HtmlTool({ selected, changes, isBusy }: Props) {
       <h2 id="html-title">Convert to HTML</h2>
       <p className="muted" data-testid="text-html-hint">
         Select one PDF, Word file (.docx) or EPUB above. The HTML file is added
-        to your files, to download or to use in the next step. A book&apos;s own
-        styles are not kept.
+        to your files, to download or to use in the next step. Fonts and layout
+        styles of an EPUB are not kept.
       </p>
       <button
         type="button"

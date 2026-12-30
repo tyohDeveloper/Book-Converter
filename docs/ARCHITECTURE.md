@@ -115,7 +115,10 @@ table of contents in sample books.
 1. An identifier that two text files share gets the section's name in front of it, and
    links between the files become links inside the page.
 2. The page is cleaned as in "HTML to EPUB": scripts, forms, sound and video go.
-3. The title, author and language come from the book. Its styles and fonts are not kept.
+3. Italics, bold and small capitals that come from the book's styles become elements. The
+   other styles and the fonts are not kept. postcss and css-what read the style sheets; rules that
+   use more than names, classes, identifiers and nesting are ignored.
+4. The title, author and language come from the book.
 
 A copy-protected book is recognized and refused.
 

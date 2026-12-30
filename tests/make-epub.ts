@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 
 const page = (body: string) =>
-  `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title/></head><body>${body}</body></html>`;
+  `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title/><link rel="stylesheet" href="book.css"/></head><body>${body}</body></html>`;
 
 const parts = {
   mimetype: "application/epub+zip",
@@ -11,11 +11,12 @@ const parts = {
     <manifest><item id="one" href="one.xhtml" media-type="application/xhtml+xml"/><item id="two" href="two.xhtml" media-type="application/xhtml+xml"/><item id="dot" href="dot.png" media-type="image/png"/></manifest>
     <spine><itemref idref="one"/><itemref idref="two"/></spine></package>`,
   "OEBPS/one.xhtml": page(
-    '<h1>Première</h1><p><a href="two.xhtml#two">Next</a></p>',
+    '<h1>Première</h1><p class="said"><a href="two.xhtml#two">Next</a></p>',
   ),
   "OEBPS/two.xhtml": page(
     '<h1 id="two">Deux</h1><p><img src="dot.png" alt="Dot"/></p>',
   ),
+  "OEBPS/book.css": ".said { font-style: italic }",
   "OEBPS/dot.png": "png",
 };
 

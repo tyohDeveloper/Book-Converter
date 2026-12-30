@@ -1,5 +1,6 @@
 import { parse, type DefaultTreeAdapterTypes as Tree } from "parse5";
 import { listElements } from "../html-epub/list-elements.ts";
+import { listSheets, type Sheet } from "./list-sheets.ts";
 import { readAttribute } from "./read-attribute.ts";
 
 export type Chapter = Readonly<{
@@ -8,6 +9,9 @@ export type Chapter = Readonly<{
   sectionId: string;
   bodyId: string;
   language: string;
+  /** The html and body elements. */
+  around: readonly Tree.Element[];
+  sheets: readonly Sheet[];
   nodes: readonly Tree.ChildNode[];
 }>;
 
@@ -34,6 +38,8 @@ export function readChapter(
     sectionId: `converted-part-${String(index + 1)}`,
     bodyId: body ? readAttribute(body, "id") : "",
     language: readLanguage(body) || readLanguage(html),
+    around: [html, body].filter((element) => element !== undefined),
+    sheets: listSheets(elements, path),
     nodes: body?.childNodes ?? [],
   };
 }

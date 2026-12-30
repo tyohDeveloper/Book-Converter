@@ -11,6 +11,7 @@ import { isProtected } from "./conversion/epub-html/is-protected.ts";
 import { joinChapters } from "./conversion/epub-html/join-chapters.ts";
 import { readChapter } from "./conversion/epub-html/read-chapter.ts";
 import { readPackage } from "./conversion/epub-html/read-package.ts";
+import { styleChapter } from "./conversion/epub-html/style-chapter.ts";
 import { closeEmptyTags } from "./conversion/html-epub/close-empty-tags.ts";
 import { renderPage } from "./conversion/pdf-html/render-page.ts";
 
@@ -55,7 +56,11 @@ if (isProtected(encryption, book.spine)) {
     const content = parts[path];
     if (!content) return [];
     const page = closeEmptyTags(decodePage(Buffer.from(content)));
-    return [readChapter(page, path, index)];
+    const chapter = readChapter(page, path, index);
+    const sheets = chapter.sheets.map(
+      (sheet) => sheet.css || readPart(sheet.path),
+    );
+    return [styleChapter(chapter, sheets)];
   });
   if (chapters.length === 0) throw new Error("The file names no text.");
   const { html, missingPictures } = joinChapters(
@@ -63,7 +68,6 @@ if (isProtected(encryption, book.spine)) {
     Object.fromEntries(pictures),
     language,
   );
-  // bug: epub-styled-emphasis
   const options = { style: epubStyle, author, language };
   await writeFile(output, renderPage(title, html, options));
   const done = { ...report, missingPictures };
