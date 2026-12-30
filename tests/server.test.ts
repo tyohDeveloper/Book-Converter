@@ -8,6 +8,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Programs } from "../server/workflows/ports.ts";
 import { makeDocx } from "./make-docx.ts";
+import { makeEpub } from "./make-epub.ts";
 import { makePdf } from "./make-pdf.ts";
 import { makeTextPdf } from "./make-text-pdf.ts";
 import { startTestServer } from "./start-test-server.ts";
@@ -515,5 +516,38 @@ describe("EPUBs", () => {
     expect(await refused.text()).toContain("not an HTML file");
     const bad = { ...request, ...details, language: "English!" };
     expect((await server.call("POST", "job", bad)).status).toBe(400);
+  });
+});
+
+describe("EPUBs to read", () => {
+  const convert = async (parts: Readonly<Record<string, string>>) => {
+    const { files } = await server.view(upload("Book.epub", makeEpub(parts)));
+    const request = { operation: "epub-to-html", fileId: files[0]?.id };
+    await server.call("POST", "job", request);
+    const { files: after, job } = await server.finishJob();
+    const output = after.find(({ origin }) => origin === "output");
+    const response = await server.call("GET", `files/${output?.id ?? ""}`);
+    return { job, output, html: await response.text() };
+  };
+  test("become one page with their details and pictures", async () => {
+    const { job, output, html } = await convert({});
+    expect(job?.message).toBe(
+      "Created Book.html with title “Life & Times” and author “A. Writer”.",
+    );
+    expect(output).toMatchObject({ name: "Book.html", kind: "html" });
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain("<title>Life &amp; Times</title>");
+    expect(html).toMatch(/Première[^]*href="#two"[^]*id="two"/);
+    expect(html).toContain('src="data:image/png;base64,cG5n"');
+  });
+  test("say why when they are copy-protected or damaged", async () => {
+    const encryption =
+      '<encryption><CipherReference URI="OEBPS/one.xhtml"/></encryption>';
+    const { job } = await convert({ "META-INF/encryption.xml": encryption });
+    expect(job?.status).toBe("failed");
+    expect(job?.message).toContain("copy-protected");
+    await server.call("POST", "cleanup", {});
+    const empty = await convert({ "OEBPS/book.opf": "<package/>" });
+    expect(empty.job?.message).toContain("may be damaged");
   });
 });

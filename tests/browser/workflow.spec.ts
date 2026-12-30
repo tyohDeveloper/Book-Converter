@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { makeDocx } from "../make-docx.ts";
+import { makeEpub } from "../make-epub.ts";
 import { makePdf } from "../make-pdf.ts";
 import { makeTextPdf } from "../make-text-pdf.ts";
 
@@ -77,9 +78,9 @@ test("converts one PDF to HTML", async ({ page }) => {
   const text = makeTextPdf([[{ text: "A short book.", x: 40, y: 440 }]]);
   const upload = page.getByTestId("input-files-upload");
   await upload.setInputFiles({ ...pdf("Short.pdf", 1), buffer: text });
-  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short/ }).check();
-  await page.getByTestId("button-tools-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
     "Created Short.html.",
   );
@@ -117,10 +118,9 @@ test("converts one Word file to HTML", async ({ page }) => {
     mimeType: "application/octet-stream",
     buffer: makeDocx(body),
   });
-  await expect(page.getByTestId("button-word-html")).toBeDisabled();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short/ }).check();
-  await expect(page.getByTestId("button-tools-html")).toBeDisabled();
-  await page.getByTestId("button-word-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
     "Created Short.html.",
   );
@@ -137,7 +137,7 @@ test("turns a Word file into HTML, and that into an EPUB", async ({ page }) => {
   });
   await expect(page.getByTestId("button-epub-make")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short.docx/ }).check();
-  await page.getByTestId("button-word-html").click();
+  await page.getByTestId("button-html-convert").click();
   await expect(page.getByTestId("button-epub-make")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short.html/ }).check();
   await page.getByTestId("input-epub-title").fill("A Short Book");
@@ -148,6 +148,23 @@ test("turns a Word file into HTML, and that into an EPUB", async ({ page }) => {
     "Created Short.epub with title “A Short Book” and author “A. Writer”.",
   );
   await expectUniqueIds(page);
+  await cleanUp(page);
+});
+
+test("turns an EPUB into HTML", async ({ page }) => {
+  await open(page);
+  await page.getByTestId("input-files-upload").setInputFiles({
+    name: "Book.epub",
+    mimeType: "application/epub+zip",
+    buffer: makeEpub({}),
+  });
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Book.epub/ }).check();
+  await page.getByTestId("button-html-convert").click();
+  await expect(page.getByTestId("display-job-status")).toContainText(
+    "Created Book.html with title “Life & Times”",
+  );
+  await expectAccessible(page);
   await cleanUp(page);
 });
 

@@ -86,6 +86,7 @@ export default tseslint.config(
           "server/read-pdf.ts",
           "server/prepare-docx.ts",
           "server/prepare-html.ts",
+          "server/prepare-epub.ts",
           "client/src/main.tsx",
         ]),
         role("pure", [

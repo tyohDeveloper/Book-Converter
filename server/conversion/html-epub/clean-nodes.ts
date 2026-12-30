@@ -47,7 +47,7 @@ function cleanElement(element: Tree.Element): Tree.ChildNode[] {
     return describePicture(element);
   const childNodes = cleanNodes(element.childNodes);
   const whole = { ...cleaned, childNodes };
-  return [/^h[1-6]$/.test(tagName) ? cleanHeading(whole) : whole];
+  return /^h[1-6]$/.test(tagName) ? cleanHeading(whole) : [whole];
 }
 
 /** Keeps the text and pictures of a page, and nothing that acts or loads. */

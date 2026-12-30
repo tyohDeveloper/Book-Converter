@@ -2,7 +2,13 @@ import type { JobRequest } from "../../../shared/job-request-schema.ts";
 
 export type ProgramPlan = Readonly<{
   program:
-    "qpdf" | "gs" | "read-pdf" | "prepare-docx" | "prepare-html" | "pandoc";
+    | "qpdf"
+    | "gs"
+    | "read-pdf"
+    | "prepare-docx"
+    | "prepare-html"
+    | "prepare-epub"
+    | "pandoc";
   args: readonly string[];
   /** Exit codes that still mean a usable output file. */
   successCodes: readonly number[];
@@ -15,7 +21,7 @@ const toRange = (path: string) => [`--file=${path}`, "--range=1-z"];
 export function planPdfProgram(
   operation: Exclude<
     JobRequest["operation"],
-    "docx-to-html" | "make-epub" | "compress"
+    "docx-to-html" | "epub-to-html" | "make-epub" | "compress"
   >,
   inputPaths: readonly string[],
   outputPath: string,

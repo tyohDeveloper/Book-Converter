@@ -9,6 +9,7 @@ const ownPrograms: readonly string[] = [
   "read-pdf",
   "prepare-docx",
   "prepare-html",
+  "prepare-epub",
 ];
 const readable = ["server", "node_modules", "package.json"];
 
