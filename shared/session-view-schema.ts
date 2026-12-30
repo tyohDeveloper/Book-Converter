@@ -24,6 +24,12 @@ const jobViewSchema = z
     ]),
     status: z.enum(["running", "succeeded", "failed", "cancelled"]),
     message: z.string(),
+    /** How many of its parts have ended, and how many there are. */
+    done: z.int().nonnegative(),
+    total: z.int().positive(),
+    failures: z
+      .array(z.object({ name: z.string(), message: z.string() }).readonly())
+      .readonly(),
   })
   .readonly();
 

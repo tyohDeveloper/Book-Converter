@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import { jobRequestSchema } from "../../shared/job-request-schema.ts";
+import { jobRequestsSchema } from "../../shared/job-request-schema.ts";
 import { shrinkUpload } from "../workflows/shrink-upload.ts";
 import { startJob } from "../workflows/start-job.ts";
 import type { WorkspaceWithJobs } from "../workflows/workspace.ts";
@@ -11,7 +11,7 @@ import { sendSession } from "./send-session.ts";
 export function addJobRoutes(router: Router, workspace: WorkspaceWithJobs) {
   router.post("/job", (request, response) => {
     const id = request.get("X-Session-Id") ?? "";
-    const body = readBody(request, jobRequestSchema);
+    const body = readBody(request, jobRequestsSchema);
     const started = body.ok ? startJob(workspace, id, body.value) : body;
     sendSession(workspace, request, response, started);
   });

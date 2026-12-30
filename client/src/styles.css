@@ -80,7 +80,9 @@ button.danger {
   align-items: center;
 }
 .file-list {
+  max-height: 32rem;
   margin: 0;
+  overflow-y: auto;
   padding: 0;
   list-style: none;
 }

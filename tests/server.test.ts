@@ -176,6 +176,45 @@ describe("jobs", () => {
     const { stdout } = await run("qpdf", ["--show-npages", path]);
     expect(stdout.trim()).toBe("3");
   });
+  test("many files are converted one by one, and a damaged one is named", async () => {
+    const text = (words: string) =>
+      makeTextPdf([[{ text: words, x: 40, y: 440 }]]);
+    await upload("1.pdf", text("First."));
+    await upload("2.pdf", Buffer.from("%PDF-1.4 broken"));
+    const { files } = await server.view(upload("3.pdf", text("Third.")));
+    const requests = files.map(({ id }) => ({
+      operation: "pdf-to-html",
+      fileId: id,
+    }));
+    const started = await server.view(server.call("POST", "job", requests));
+    expect(started.job).toMatchObject({ done: 0, total: 3 });
+    const { files: after, job } = await server.finishJob();
+    expect(job).toMatchObject({
+      status: "succeeded",
+      message: "2 of 3 files converted.",
+      done: 3,
+      failures: [{ name: "2.pdf" }],
+    });
+    expect(after.slice(3).map(({ name }) => name)).toEqual([
+      "1.html",
+      "3.html",
+    ]);
+  });
+  test("cancelling many files stops the ones that wait", async () => {
+    await restart(endless);
+    await upload("1.pdf", makePdf(1));
+    const { files } = await server.view(upload("2.pdf", makePdf(2)));
+    const requests = files.map(({ id }) => ({
+      operation: "pdf-to-html",
+      fileId: id,
+    }));
+    await server.call("POST", "job", requests);
+    const { job } = await server.view(server.call("DELETE", "job"));
+    expect(job).toMatchObject({
+      status: "cancelled",
+      message: "Cancelled. 0 of 2 files converted.",
+    });
+  });
   test("a PDF is shrunk without being kept", async () => {
     const pdf = makePdf(600);
     expect(pdf.length).toBeGreaterThan(20_000);

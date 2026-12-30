@@ -3,6 +3,7 @@ import type { SessionView } from "../../../shared/session-view-schema.ts";
 import type { Reply } from "../api/request-server.ts";
 import { CleanUpButton } from "../cleanup/clean-up-button.tsx";
 import { FileRow } from "../files/file-row.tsx";
+import { SelectMany } from "../files/select-many.tsx";
 import { toggleId } from "../files/toggle-id.ts";
 import { UploadPanel } from "../files/upload-panel.tsx";
 import { useChanges } from "../session/use-changes.ts";
@@ -44,6 +45,11 @@ export function WorkspaceView({ session, show }: Props) {
             No files yet.
           </p>
         )}
+        <SelectMany
+          files={files}
+          hasSelection={selected.length > 0}
+          onSelect={setChosen}
+        />
         <ul className="file-list" data-testid="panel-files-list">
           {files.map((file) => (
             <FileRow

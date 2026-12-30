@@ -23,7 +23,7 @@ export const changeRequests = {
   upload: (file: File) => send("files", file),
   shrink: (file: File) => send("shrink", file),
   deleteFile: (file: FileView) => remove(`files/${file.id}`),
-  startJob: (request: JobRequest) =>
+  startJob: (request: JobRequest | readonly JobRequest[]) =>
     sendJson("POST", "job", sessionViewSchema, request),
   cancelJob: () => remove("job"),
   cleanUp: () => sendJson("POST", "cleanup", sessionViewSchema, {}),

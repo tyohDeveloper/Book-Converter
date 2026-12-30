@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const jobRequestSchema = z.discriminatedUnion("operation", [
+const jobRequestSchema = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("combine"),
     fileIds: z.array(z.uuid()).min(2).max(500).readonly(),
@@ -22,6 +22,12 @@ export const jobRequestSchema = z.discriminatedUnion("operation", [
       .trim()
       .regex(/^(?:[a-z]{2,3}(?:-[a-z\d]{2,8})*)?$/i),
   }),
+]);
+
+/** One job, or several that run one after another, each on files of its own. */
+export const jobRequestsSchema = z.union([
+  jobRequestSchema.transform((request) => [request]),
+  z.array(jobRequestSchema).min(1).max(500),
 ]);
 
 export type JobRequest = Readonly<z.infer<typeof jobRequestSchema>>;
