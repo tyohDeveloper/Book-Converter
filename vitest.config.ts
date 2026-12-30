@@ -1,25 +1,21 @@
-import { defineConfig } from 'vitest/config';
-import path from 'path';
+import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+const config = defineConfig({
   test: {
-    globals: true,
-    environment: 'jsdom',
-    include: [
-      'server/**/__tests__/**/*.test.ts',
-      'client/src/**/__tests__/**/*.test.ts',
-      'shared/**/__tests__/**/*.test.ts',
-    ],
-    exclude: ['node_modules', '.cache'],
-    alias: {
-      'node:test': 'vitest',
-    },
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'client', 'src'),
-      '@shared': path.resolve(import.meta.dirname, 'shared'),
-      '@assets': path.resolve(import.meta.dirname, 'attached_assets'),
+    include: ["**/*.test.{ts,tsx}"],
+    exclude: ["node_modules", "dist", "tests/browser"],
+    coverage: {
+      provider: "v8",
+      include: ["server/**/*.ts", "shared/**/*.ts", "client/src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.*"],
+      thresholds: {
+        // C-22: PURE and STATE.
+        "server/conversion/**": { lines: 90 },
+        "server/session/**": { lines: 90 },
+        "client/src/files/*.ts": { lines: 90 },
+      },
     },
   },
 });
+
+export default config;

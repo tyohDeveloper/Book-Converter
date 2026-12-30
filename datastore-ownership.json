@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "description": "The store and its writers. Contents are temporary.",
+  "datastores": [
+    {
+      "id": "temporary-files",
+      "schemaOwner": "tyohDeveloper/Book-Converter",
+      "writers": ["Book Converter server"],
+      "readers": ["Book Converter server"],
+      "contractVersion": "1"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "server/read-pdf.ts",
+    "server/prepare-docx.ts",
+    "server/prepare-html.ts",
+    "server/prepare-epub.ts",
+    "client/src/main.tsx",
+    "scripts/*.mjs"
+  ],
+  "project": ["**/*.{ts,tsx,js,mjs}"],
+  "ignore": ["scripts/lint/c3-*.mjs", "scripts/lint/c51-*.mjs"],
+  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
+}

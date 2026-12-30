@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "description": "Mandated bindings (C-25). None apply.",
+  "bindings": [],
+  "notMandated": {
+    "Date and time (C-16)": "Not used; nothing is dated.",
+    "Identifiers (C-16)": "UUIDs from node:crypto randomUUID; order does not matter.",
+    "Numerics": "Not used beyond byte counts."
+  }
+}

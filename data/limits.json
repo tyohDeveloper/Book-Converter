@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "maxFileBytes": 104857600,
+  "maxShrinkBytes": 524288000,
+  "maxSessionBytes": 524288000,
+  "jobTimeoutMs": 600000
+}

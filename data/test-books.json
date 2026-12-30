@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "source": "http://www.pmonta.com/etext/: Project Gutenberg texts typeset as PDF",
+  "books": [
+    {
+      "title": "Pride and Prejudice",
+      "pdf": {
+        "url": "http://www.pmonta.com/etext/pandp.pdf",
+        "sha256": "175b0ed62af43574ef5b9f281c6890bdfb892c0785aec7142f7e845b7595b300"
+      },
+      "text": {
+        "url": "http://www.pmonta.com/etext/pandp.txt",
+        "sha256": "70dd7c3499fd6f15b85673342c12d8babc46a322ec8f47c81256151654375399"
+      },
+      "minimumWhole": 0.95
+    },
+    {
+      "title": "North America, volume 1",
+      "pdf": {
+        "url": "http://www.pmonta.com/etext/1noam.pdf",
+        "sha256": "02a01e2ff4956fdc61caaeb2d90eb4dfe388a58e14f9434b2d3576327a793dd7"
+      },
+      "text": {
+        "url": "http://www.pmonta.com/etext/1noam.txt",
+        "sha256": "979550afea60aa50689075170fcc88cb0ef0273cd6dbe4c55b0a4c3c84504f95"
+      },
+      "minimumWhole": 0.92
+    },
+    {
+      "title": "A Tale of Two Cities",
+      "pdf": {
+        "url": "http://www.pmonta.com/etext/2city.pdf",
+        "sha256": "88015c70f43475c09fb87aa99ddc807245d83cfa4b5cb7e370576517600fb517"
+      },
+      "text": {
+        "url": "http://www.pmonta.com/etext/2city.txt",
+        "sha256": "4320d897c9a39099538280009881a2c778cd2fee5d9ef765f5929d1a25e44435"
+      },
+      "minimumWhole": 0.91
+    },
+    {
+      "title": "Emma",
+      "pdf": {
+        "url": "http://www.pmonta.com/etext/emma.pdf",
+        "sha256": "264a4987ab83d39ce86d40aedf8b9f350a96e2429169472c19e1a1c28bf7f839"
+      },
+      "text": {
+        "url": "http://www.pmonta.com/etext/emma.txt",
+        "sha256": "acb2666cc91f803ce933a91574cb221f19849b87f78bba0dbbbd62ee32fa32b9"
+      },
+      "minimumWhole": 0.92
+    }
+  ]
+}

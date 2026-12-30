@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "licenses": [
+    { "id": "MIT", "duties": "Keep the notice." },
+    { "id": "ISC", "duties": "Keep the notice." },
+    { "id": "0BSD", "duties": "None." },
+    {
+      "id": "Public Domain",
+      "duties": "None. jsonify, through patch-package."
+    },
+    { "id": "BSD-2-Clause", "duties": "Keep the notice." },
+    { "id": "BSD-3-Clause", "duties": "Keep the notice." },
+    { "id": "BlueOak-1.0.0", "duties": "Keep the notice." },
+    { "id": "Apache-2.0", "duties": "Keep the notice and state changes." },
+    { "id": "PSF-2.0", "duties": "Keep the notice. Build tools only." },
+    {
+      "id": "MPL-2.0",
+      "duties": "Publish changes to its files. Build tools only, unchanged."
+    },
+    { "id": "CC-BY-4.0", "duties": "Credit the author. Build tools only." }
+  ]
+}

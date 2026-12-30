@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kinds": [
+    { "kind": "pdf", "extensions": [".pdf"], "signature": "%PDF-" },
+    { "kind": "docx", "extensions": [".docx"], "signature": "PK" },
+    { "kind": "epub", "extensions": [".epub"], "signature": "PK" },
+    { "kind": "html", "extensions": [".html", ".htm"], "signature": null },
+    { "kind": "xhtml", "extensions": [".xhtml"], "signature": null },
+    { "kind": "css", "extensions": [".css"], "signature": null },
+    {
+      "kind": "jpeg",
+      "extensions": [".jpg", ".jpeg"],
+      "signature": "\u00ff\u00d8\u00ff"
+    },
+    { "kind": "png", "extensions": [".png"], "signature": "\u0089PNG" }
+  ]
+}

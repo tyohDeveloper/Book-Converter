@@ -1,0 +1,20 @@
+diff --git a/node_modules/pdf-semantic-text/dist/classify.js b/node_modules/pdf-semantic-text/dist/classify.js
+index 88138ab..651b7fa 100644
+--- a/node_modules/pdf-semantic-text/dist/classify.js
++++ b/node_modules/pdf-semantic-text/dist/classify.js
+@@ -266,6 +266,15 @@ export function classifyPages(rawPages, options = {}) {
+                 repeated.add(s);
+         }
+     }
++    // Book-Converter patch: chapter titles as running heads change too often to reach that share, but
++    // they stand at the height where another line does. Any line of the zone at that height is one too.
++    const share = (s) => s.seg.baseline / works[s.page].raw.height;
++    const heads = [...repeated].filter((s) => s.seg.top < works[s.page].raw.height / 2);
++    for (const s of segments) {
++        const tolerance = 2 / works[s.page].raw.height;
++        if (s.zone && heads.some((o) => o.zone === s.zone && Math.abs(share(o) - share(s)) <= tolerance))
++            repeated.add(s);
++    }
+     // --- 3. Printed page numbers. ---
+     const candidates = [];
+     // a) Standalone numbers ("12", "- 12 -", "xii") in the zones or as an own line / gap-separated piece in the flow.
