@@ -43,7 +43,22 @@ The previous version's output is worth a look only to find mistakes to avoid.
 | Edit elements                                                   | To do                                                                                                              |
 | Edit styles: presets, fonts, merging CSS, several files at once | To do                                                                                                              |
 | View raw content, structure and outline, PDF debugger           | To do                                                                                                              |
-| Download several files at once                                  | To do                                                                                                              |
+| Download several files at once                                  | Done, as a ZIP                                                                                                     |
+
+## Tools
+
+Each tool does one thing and has its own code and its own place on the page. All take
+files from the list and put their results there (David, 2026-12-29).
+
+| Tool            | In                               | Out                          |
+| --------------- | -------------------------------- | ---------------------------- |
+| Convert to HTML | many PDF, Word or EPUB files     | one HTML file for each       |
+| Add CSS to HTML | one CSS file and many HTML files | one HTML file for each       |
+| Edit HTML       | one HTML file                    | one HTML file                |
+| Extract CSS     | many HTML files                  | one CSS file for each        |
+| Edit CSS        | many CSS files                   | one CSS file, merged         |
+| Merge HTML      | many HTML files                  | one HTML file with one style |
+| Make an EPUB    | one HTML file, perhaps a cover   | one EPUB                     |
 
 The previous version has 20 failing tests. Its tests are not carried over; read them
 only for cases worth covering.

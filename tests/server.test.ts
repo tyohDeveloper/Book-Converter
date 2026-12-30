@@ -200,6 +200,20 @@ describe("jobs", () => {
       "3.html",
     ]);
   });
+  test("several files download as one ZIP, each under a name of its own", async () => {
+    await upload("a.html", Buffer.from("one"));
+    const { files } = await server.view(upload("A.html", Buffer.from("two")));
+    const fileIds = files.map(({ id }) => id);
+    const response = await server.call("POST", "download", { fileIds });
+    const parts = unzipSync(new Uint8Array(await response.arrayBuffer()));
+    const texts = Object.entries(parts).map(([k, v]) => [k, strFromU8(v)]);
+    expect(texts).toEqual([
+      ["a.html", "one"],
+      ["A (2).html", "two"],
+    ]);
+    const missing = { fileIds: ["00000000-0000-4000-8000-000000000000"] };
+    expect((await server.call("POST", "download", missing)).status).toBe(404);
+  });
   test("cancelling many files stops the ones that wait", async () => {
     await restart(endless);
     await upload("1.pdf", makePdf(1));
