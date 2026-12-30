@@ -1,11 +1,12 @@
 import type { DefaultTreeAdapterTypes as Tree } from "parse5";
+import { listElements } from "./list-elements.ts";
 import { readText } from "./read-text.ts";
 
 const isMark = (node: Tree.ChildNode): node is Tree.Element =>
   "tagName" in node &&
-  node.tagName !== "img" &&
-  node.childNodes.length === 0 &&
-  node.attrs.some(({ name }) => name === "id");
+  !/^(?:br|wbr|math)$/.test(node.tagName) &&
+  readText(node.childNodes) === "" &&
+  listElements([node]).every(({ tagName }) => !/^(?:img|svg)$/.test(tagName));
 
 const readId = ({ attrs }: Tree.Element) =>
   attrs.find(({ name }) => name === "id");
@@ -20,7 +21,10 @@ export function cleanHeading(heading: Tree.Element): Tree.Element[] {
   if (readText(heading.childNodes).trim() === "")
     return [{ ...heading, tagName: "div", nodeName: "div" }];
   const childNodes = heading.childNodes.filter((node) => !isMark(node));
-  const [id, ...targets] = [heading, ...heading.childNodes.filter(isMark)]
+  const [id, ...targets] = [
+    heading,
+    ...listElements(heading.childNodes.filter(isMark)),
+  ]
     .map(readId)
     .filter((attribute) => attribute !== undefined);
   const others = heading.attrs.filter(({ name }) => name !== "id");

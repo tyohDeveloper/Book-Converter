@@ -128,6 +128,9 @@ that the page can be checked and corrected. A selected JPEG or PNG becomes the c
    forms, dead links and every address that would load something: only pictures
    inside the file stay. It has the same limits as the PDF reader. It also picks the
    title, the language and the heading level that starts a chapter file.
+   Chapters are taken out of the sections around them, because pandoc starts a file
+   only at a heading that stands alone, and link targets are moved to elements on
+   which pandoc keeps them.
 2. pandoc writes the EPUB. Its sandbox cannot do this with Ubuntu's package, which
    is why step 1 must leave it nothing to fetch.
 
