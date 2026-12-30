@@ -47,7 +47,8 @@ export function WorkspaceView({ session, show }: Props) {
         )}
         <SelectMany
           files={files}
-          hasSelection={selected.length > 0}
+          selected={selected}
+          changes={changes}
           onSelect={setChosen}
         />
         <ul className="file-list" data-testid="panel-files-list">

@@ -104,6 +104,10 @@ test("converts all PDFs, one HTML file for each", async ({ page }) => {
   await expect(list.getByRole("listitem")).toHaveCount(6);
   await expect(page.getByTestId("button-files-all-html")).toContainText("(3)");
   await expectAccessible(page);
+  await page.getByTestId("button-files-all-html").click();
+  const download = page.waitForEvent("download");
+  await page.getByTestId("button-files-download-selected").click();
+  expect((await download).suggestedFilename()).toBe("Book files.zip");
   await page.getByTestId("button-files-none").click();
   await expect(page.getByTestId("button-html-convert")).toBeDisabled();
   await cleanUp(page);

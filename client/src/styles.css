@@ -79,6 +79,9 @@ button.danger {
   gap: var(--space-1);
   align-items: center;
 }
+.file-actions {
+  margin-bottom: var(--space-1);
+}
 .file-list {
   max-height: 32rem;
   margin: 0;
