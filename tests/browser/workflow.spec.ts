@@ -128,7 +128,7 @@ test("converts one Word file to HTML", async ({ page }) => {
   await cleanUp(page);
 });
 
-test("turns a Word file into an EPUB", async ({ page }) => {
+test("turns a Word file into HTML, and that into an EPUB", async ({ page }) => {
   await open(page);
   await page.getByTestId("input-files-upload").setInputFiles({
     name: "Short.docx",
@@ -137,6 +137,9 @@ test("turns a Word file into an EPUB", async ({ page }) => {
   });
   await expect(page.getByTestId("button-epub-make")).toBeDisabled();
   await page.getByRole("checkbox", { name: /Short.docx/ }).check();
+  await page.getByTestId("button-word-html").click();
+  await expect(page.getByTestId("button-epub-make")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Short.html/ }).check();
   await page.getByTestId("input-epub-title").fill("A Short Book");
   await page.getByTestId("input-epub-author").fill("A. Writer");
   await expectAccessible(page);
