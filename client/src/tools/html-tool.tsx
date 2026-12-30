@@ -13,26 +13,26 @@ function chooseOperation(kind: FileView["kind"]) {
 }
 
 export function HtmlTool({ selected, changes, isBusy }: Props) {
-  const only = selected.length === 1 ? selected[0] : undefined;
   return (
     <section aria-labelledby="html-title">
       <h2 id="html-title">Convert to HTML</h2>
       <p className="muted" data-testid="text-html-hint">
-        Select one PDF, Word file (.docx) or EPUB above. The HTML file is added
-        to your files, to download or to use in the next step. A book&apos;s own
-        styles are not kept.
+        Select PDFs, Word files (.docx) or EPUBs above. Each becomes one HTML
+        file, which is added to your files. A book&apos;s own styles are not
+        kept.
       </p>
       <button
         type="button"
         className="primary"
-        disabled={isBusy || !only}
+        disabled={isBusy || selected.length === 0}
         data-testid="button-html-convert"
         onClick={() => {
-          if (only)
-            void changes.startJob({
-              operation: chooseOperation(only.kind),
-              fileId: only.id,
-            });
+          void changes.startJob(
+            selected.map(({ id, kind }) => ({
+              operation: chooseOperation(kind),
+              fileId: id,
+            })),
+          );
         }}
       >
         Convert to HTML

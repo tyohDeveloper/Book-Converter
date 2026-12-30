@@ -42,7 +42,7 @@ function start(
   if (!begun.ok) return begun;
   session.replace(begun.value);
   const request = { operation: "compress", fileId: input.id } as const;
-  jobs.start(jobId, { sessionId, request, inputs: [input], directory });
+  jobs.start(jobId, [{ sessionId, request, inputs: [input], directory }]);
   return { ok: true, value: null };
 }
 

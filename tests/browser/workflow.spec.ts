@@ -88,6 +88,27 @@ test("converts one PDF to HTML", async ({ page }) => {
   await cleanUp(page);
 });
 
+test("converts all PDFs, one HTML file for each", async ({ page }) => {
+  await open(page);
+  const files = ["One", "Two", "Three"].map((name) => ({
+    ...pdf(`${name}.pdf`, 1),
+    buffer: makeTextPdf([[{ text: `Chapter ${name}.`, x: 40, y: 440 }]]),
+  }));
+  await page.getByTestId("input-files-upload").setInputFiles(files);
+  await page.getByTestId("button-files-all-pdf").click();
+  await page.getByTestId("button-html-convert").click();
+  await expect(page.getByTestId("display-job-status")).toHaveText(
+    "3 of 3 files converted.",
+  );
+  const list = page.getByTestId("panel-files-list");
+  await expect(list.getByRole("listitem")).toHaveCount(6);
+  await expect(page.getByTestId("button-files-all-html")).toContainText("(3)");
+  await expectAccessible(page);
+  await page.getByTestId("button-files-none").click();
+  await expect(page.getByTestId("button-html-convert")).toBeDisabled();
+  await cleanUp(page);
+});
+
 test("shrinks a PDF from its own picker, or a selected one", async ({
   page,
 }) => {
