@@ -438,7 +438,9 @@ describe("EPUBs", () => {
       author: "A. Writer",
       language: "en-GB",
     });
-    expect(job?.message).toBe("Created Book.epub.");
+    expect(job?.message).toBe(
+      "Created Book.epub with title “Life & *Times*” and author “A. Writer”.",
+    );
     expect(output).toMatchObject({ name: "Book.epub", kind: "epub" });
     expect(names[0]).toBe("mimetype");
     expect(read("content.opf")).toContain("Life &amp; *Times*</dc:title>");
@@ -453,16 +455,32 @@ describe("EPUBs", () => {
     const heading =
       '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>One</w:t></w:r></w:p>';
     const word = await convert("Word.docx", makeDocx(heading));
-    expect(word.job?.message).toBe("Created Word.epub.");
+    expect(word.job?.message).toBe(
+      "Created Word.epub with title “Word” and no author.",
+    );
     expect(word.read("content.opf")).toContain("Word</dc:title>");
     expect(word.read("text/ch001.xhtml")).toContain("One</h1>");
     await server.call("POST", "cleanup", {});
     const text = [{ text: "A short book.", x: 40, y: 440 }];
     const pdf = await convert("Scan.pdf", makeTextPdf([text]));
-    expect(pdf.job?.message).toBe("Created Scan.epub.");
+    expect(pdf.job?.message).toContain("Created Scan.epub");
     expect(pdf.read("text/ch001.xhtml")).toContain("A short book.");
     const { files } = await server.view(server.call("GET", "session"));
     expect(files.map(({ name }) => name)).toEqual(["Scan.pdf", "Scan.epub"]);
+  });
+  test("take their details from a Word file's properties", async () => {
+    const properties =
+      "<dc:title>Life &amp; Times</dc:title><dc:creator>A. Writer</dc:creator><dc:language>fr-FR</dc:language>";
+    const body = "<w:p><w:r><w:t>Text</w:t></w:r></w:p>";
+    const word = makeDocx(body, { properties });
+    const { job, read } = await convert("Word.docx", word);
+    expect(job?.message).toContain(
+      "title “Life & Times” and author “A. Writer”",
+    );
+    expect(read("content.opf")).toContain("fr-FR</dc:language>");
+    await server.call("POST", "cleanup", {});
+    const mine = await convert("Word.docx", word, { author: "Me" });
+    expect(mine.job?.message).toContain("title “Life & Times” and author “Me”");
   });
   test("say why a PDF without text cannot be one", async () => {
     const { files } = await server.view(upload("scan.pdf", makePdf(1)));
@@ -485,7 +503,7 @@ describe("EPUBs", () => {
     const request = { operation: "make-epub", fileId: both[1]?.id };
     await server.call("POST", "job", { ...request, ...details });
     const { files: after, job } = await server.finishJob();
-    expect(job?.message).toBe("Created Word.epub.");
+    expect(job?.message).toContain("Created Word.epub");
     const response = await server.call("GET", `files/${after[2]?.id ?? ""}`);
     const parts = unzipSync(new Uint8Array(await response.arrayBuffer()));
     const opf = strFromU8(parts["EPUB/content.opf"] ?? Buffer.of());
@@ -498,7 +516,7 @@ describe("EPUBs", () => {
       "a.xhtml",
       `<html><head><title/></head><body><p><a id="x"/>Text<img src="${secret}"/><object data="${secret}"/></p></body></html>`,
     );
-    expect(job?.message).toContain("Created a.epub. 1 picture was left out");
+    expect(job?.message).toContain("1 picture was left out");
     expect(names.filter((name) => name.includes("media"))).toEqual([]);
   });
   test("need a book and a possible language", async () => {

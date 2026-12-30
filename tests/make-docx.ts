@@ -80,12 +80,19 @@ type Extras = Readonly<{
   footnote?: string;
   /** A PNG, related as "picture". */
   picture?: Buffer;
+  /** The content of the file's properties. */
+  properties?: string;
 }>;
 
 /** A Word file with the given body XML. */
 export function makeDocx(
   body: string,
-  { links = [], footnote = "", picture = Buffer.alloc(0) }: Extras = {},
+  {
+    links = [],
+    footnote = "",
+    picture = Buffer.alloc(0),
+    properties = "",
+  }: Extras = {},
 ): Buffer {
   const external = ' TargetMode="External"';
   return zip({
@@ -112,5 +119,6 @@ export function makeDocx(
       `<w:footnote w:id="2"><w:p><w:r><w:t>${footnote}</w:t></w:r></w:p></w:footnote>`,
     ),
     "word/media/picture.png": picture,
+    "docProps/core.xml": `<cp:coreProperties xmlns:cp="${packageTypes}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">${properties}</cp:coreProperties>`,
   });
 }

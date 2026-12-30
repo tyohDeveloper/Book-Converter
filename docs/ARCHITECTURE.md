@@ -102,7 +102,8 @@ through, because its index is at the end; both programs need the whole file.
    `data/docx-content.template`. The template keeps the title, subtitle, author,
    date and abstract, which pandoc otherwise takes out of the text.
 3. `server/conversion/docx-html` removes links that are not to the page itself or to
-   web or mail addresses. The page around the content is the one PDFs get.
+   web or mail addresses. The page around the content is the one PDFs get. The title,
+   author and language come from the file's properties, if it has them.
 
 ## EPUB
 

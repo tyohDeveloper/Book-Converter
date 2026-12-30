@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { evenRows } from "./even-rows.ts";
 import { exposeText } from "./expose-text.ts";
 import { hasContent } from "./has-content.ts";
+import { readProperties } from "./read-properties.ts";
 import { removeUnsafeLinks } from "./remove-unsafe-links.ts";
 import { useTransitionalNames } from "./use-transitional-names.ts";
 
@@ -131,4 +132,23 @@ test("a table declares every column it uses", () => {
   expect(evenRows(`<w:tbl><w:tblGrid/>${wide}</w:tbl>`)).toBe(table(2, wide));
   const huge = row(cell("1", '<w:gridSpan w:val="999999999"/>'));
   expect(evenRows(table(1, huge))).toBe(table(63, huge));
+});
+
+test("reads properties, with the language from the styles if need be", () => {
+  const core =
+    '<dc:title xml:lang="x"> A &#38;\n&lt;B&gt; &#x41; &no; </dc:title><dc:creator/>';
+  const styles =
+    '<w:docDefaults><w:rPr><w:lang w:eastAsia="ja-JP" w:val="de-DE"/></w:rPr></w:docDefaults>';
+  expect(readProperties(core, styles)).toEqual({
+    title: "A & <B> A &no;",
+    author: "",
+    language: "de-DE",
+  });
+  const own = "<dc:language>fr</dc:language>";
+  expect(readProperties(own, styles).language).toBe("fr");
+  expect(readProperties("", "")).toEqual({
+    title: "",
+    author: "",
+    language: "",
+  });
 });

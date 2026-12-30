@@ -142,7 +142,7 @@ test("turns a Word file into an EPUB", async ({ page }) => {
   await expectAccessible(page);
   await page.getByTestId("button-epub-make").click();
   await expect(page.getByTestId("display-job-status")).toHaveText(
-    "Created Short.epub.",
+    "Created Short.epub with title “A Short Book” and author “A. Writer”.",
   );
   await expectUniqueIds(page);
   await cleanUp(page);

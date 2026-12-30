@@ -3,6 +3,7 @@ import type { Result } from "../../shared/result.ts";
 import { docxStyle } from "../conversion/docx-html/docx-style.ts";
 import { hasContent } from "../conversion/docx-html/has-content.ts";
 import { removeUnsafeLinks } from "../conversion/docx-html/remove-unsafe-links.ts";
+import { wordPropertiesSchema } from "../conversion/docx-html/word-properties-schema.ts";
 import { renderPage } from "../conversion/pdf-html/render-page.ts";
 import type { Draft } from "./ports.ts";
 import type { Workspace } from "./workspace.ts";
@@ -20,8 +21,12 @@ export async function writeDocxHtml(
   if (!hasContent(content.value)) {
     return { ok: false, failure: { code: "conversion-failed", message } };
   }
-  const title = docxName.replace(/\.docx$/i, "");
-  const page = renderPage(title, removeUnsafeLinks(content.value), docxStyle);
+  const properties = await blobs.readJson(`${contentPath}.docx.json`);
+  if (!properties.ok) return properties;
+  const { title, ...details } = wordPropertiesSchema.parse(properties.value);
+  const name = title || docxName.replace(/\.docx$/i, "");
+  const body = removeUnsafeLinks(content.value);
+  const page = renderPage(name, body, { style: docxStyle, ...details });
   const source = Readable.from([Buffer.from(page)]);
   return blobs.writeDraft(source, `${contentPath}.html`, limits.maxFileBytes);
 }
